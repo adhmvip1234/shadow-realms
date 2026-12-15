@@ -198,6 +198,55 @@ html,body{margin:0;height:100%;background:#05040a;overflow:hidden;font-family:"S
 .detail-desc{color:#c8c0b0;line-height:1.35}
 .stat-line.warn{color:#ff9a6a}
 
+/* ---------- Map / quests / boss reward ---------- */
+#btn-map{position:absolute;top:136px;right:8px;pointer-events:auto;width:34px;height:34px;border-radius:9px;
+  border:1px solid rgba(200,164,88,.5);background:linear-gradient(180deg,rgba(40,34,22,.92),rgba(14,10,10,.95));
+  color:#e9dcbe;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+#btn-quests{position:absolute;top:176px;right:8px;pointer-events:auto;width:34px;height:34px;border-radius:9px;
+  border:1px solid rgba(200,164,88,.5);background:linear-gradient(180deg,rgba(34,28,18,.92),rgba(12,9,8,.95));
+  color:#e9dcbe;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+#q-badge{position:absolute;top:-6px;left:-6px;min-width:15px;height:15px;border-radius:8px;background:#ffd76a;color:#2a1a00;
+  font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px}
+
+.map-panel{width:94%;height:90%}
+.map-grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:9px;overflow-y:auto;align-content:start}
+.map-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:74px;border-radius:10px;border:1px solid #3a2c1e;padding:6px 4px;color:#e9dcbe;
+  background:linear-gradient(180deg,color-mix(in srgb, var(--rc, #2a1a38) 70%, #0a0710),#0a0710)}
+.map-card.here{border-color:#ffd76a;box-shadow:0 0 10px rgba(255,215,106,.4)}
+.map-card.locked{opacity:.45;filter:grayscale(.6)}
+.map-num{position:absolute;top:3px;right:6px;font-size:9px;color:#cbb98f}
+.map-name{font-size:.82em;font-weight:700;text-align:center;line-height:1.15}
+.map-en{font-size:.6em;color:#8d7b5c}
+.map-state{font-size:.62em;color:#a99a7c;text-align:center}
+.map-here{position:absolute;bottom:3px;font-size:.58em;color:#ffd76a}
+
+.quest-panel{width:94%;height:90%}
+.quest-list{flex:1;display:flex;flex-direction:column;gap:5px;padding:8px;overflow-y:auto}
+.quest-row{display:flex;align-items:center;gap:8px;border:1px solid #3a2c1e;border-radius:9px;padding:5px 8px;background:rgba(20,14,30,.6)}
+.quest-row.done{border-color:#ffd76a}
+.quest-row.claimed{opacity:.55}
+.quest-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.quest-name{font-size:.85em;font-weight:700;color:#f0d48a}
+.quest-desc{font-size:.72em;color:#b7a98c}
+.quest-bar{height:5px;border-radius:3px;background:#0d0a14;border:1px solid #3a2f4a;overflow:hidden}
+.quest-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9962a,#ffe08a)}
+.quest-prog{font-size:.65em;color:#8d7b5c}
+.quest-reward{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.rw{font-size:.7em;padding:1px 5px;border-radius:6px;border:1px solid #3a2c1e}
+.rw.gold{color:#ffd76a}.rw.gem{color:#c9b3ff}.rw.xp{color:#7fd4ff}
+.quest-btn{padding:4px 8px;font-size:.75em}
+
+#boss-reward{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,4,10,.82);z-index:12}
+.br-box{min-width:52%;max-width:76%;border:1px solid #6b4f24;border-radius:12px;padding:12px 16px;text-align:center;
+  background:linear-gradient(180deg,rgba(40,26,18,.98),rgba(12,8,14,.98));box-shadow:0 0 40px #000,0 0 26px rgba(255,140,60,.25)}
+.br-title{font-size:1.15em;font-weight:800;color:#ffd76a;letter-spacing:1px}
+.br-sub{font-size:.75em;color:#8d7b5c;margin-bottom:6px}
+.br-row{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.br-item{font-size:.85em;font-weight:700;margin-bottom:6px}
+.br-next{font-size:.78em;color:#7fd4ff;margin-bottom:8px}
+.br-btn{padding:6px 16px}
+
 </style>
 </head>
 <body>
@@ -222,6 +271,8 @@ html,body{margin:0;height:100%;background:#05040a;overflow:hidden;font-family:"S
       </div>
       <button id="btn-bag" aria-label="inventory">🎒</button>
       <button id="btn-char" aria-label="character">👤<b id="pts-badge" class="hidden">1</b></button>
+      <button id="btn-map" aria-label="map">🗺️</button>
+      <button id="btn-quests" aria-label="quests">📜<b id="q-badge" class="hidden">1</b></button>
       <div id="zone-name">الغابة المظلمة</div>
       <div id="combo" class="hidden"><b id="combo-n">0</b><span>COMBO</span></div>
     </div>
@@ -1928,6 +1979,85 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
 </script>
 <script>
+/* Shadow Realms — region bosses */
+(function () {
+  const B = (SR.Bosses = {});
+
+  /* one boss per region, built on the existing enemy AI with a bigger body and 2 phases */
+  B.DEFS = [
+    { id: 'thornwarden', ar: 'حارس الأشواك', region: 0, base: 'knight', scale: 1.55,
+      hp: 420, dmg: 16, speed: 52, xp: 220, gold: 120, reach: 30, w: 18, h: 42, atkCd: 1.1, windup: 0.42,
+      color: '#6fd46f', reward: { gems: 2 } },
+    { id: 'plaguebearer', ar: 'حامل الطاعون', region: 1, base: 'zombie', scale: 1.6,
+      hp: 560, dmg: 19, speed: 40, xp: 280, gold: 150, reach: 28, w: 20, h: 42, atkCd: 1.3, windup: 0.5,
+      color: '#a8d46f', reward: { gems: 2 } },
+    { id: 'graveking', ar: 'ملك القبور', region: 2, base: 'skeleton', scale: 1.6,
+      hp: 720, dmg: 22, speed: 56, xp: 340, gold: 180, reach: 30, w: 20, h: 42, atkCd: 1.0, windup: 0.38,
+      color: '#9fd4ff', reward: { gems: 3 } },
+    { id: 'deepmaw', ar: 'فم الأعماق', region: 3, base: 'spider', scale: 1.7,
+      hp: 880, dmg: 25, speed: 78, xp: 400, gold: 210, reach: 28, w: 26, h: 26, atkCd: 0.9, windup: 0.3,
+      color: '#b46bff', reward: { gems: 3 }, leaper: true },
+    { id: 'blackcastellan', ar: 'سيد القلعة', region: 4, base: 'knight', scale: 1.65,
+      hp: 1050, dmg: 28, speed: 58, xp: 470, gold: 250, reach: 32, w: 20, h: 44, atkCd: 1.0, windup: 0.36,
+      color: '#ff4d6d', reward: { gems: 4 } },
+    { id: 'frostlord', ar: 'سيد الصقيع', region: 5, base: 'wraith', scale: 1.55,
+      hp: 1200, dmg: 30, speed: 46, xp: 520, gold: 280, reach: 150, w: 20, h: 42, atkCd: 1.5, windup: 0.55,
+      color: '#8fe6ff', reward: { gems: 4 }, ranged: true },
+    { id: 'embertyrant', ar: 'طاغية الجمر', region: 6, base: 'demon', scale: 1.7,
+      hp: 1400, dmg: 34, speed: 60, xp: 600, gold: 320, reach: 34, w: 24, h: 46, atkCd: 0.95, windup: 0.34,
+      color: '#ff8a3a', reward: { gems: 5 } },
+    { id: 'shadowsovereign', ar: 'ملك الظلال', region: 7, base: 'demon', scale: 1.9,
+      hp: 1800, dmg: 38, speed: 64, xp: 750, gold: 400, reach: 36, w: 26, h: 50, atkCd: 0.9, windup: 0.32,
+      color: '#ff4d6d', reward: { gems: 6 } }
+  ];
+
+  B.forRegion = function (i) { return B.DEFS[i] || B.DEFS[B.DEFS.length - 1]; };
+
+  /* register boss types with the enemy factory */
+  B.register = function () {
+    if (!SR.ENEMY_TYPES) return;
+    for (const d of B.DEFS) {
+      SR.ENEMY_TYPES['boss_' + d.id] = {
+        hp: d.hp, dmg: d.dmg, speed: d.speed, xp: d.xp, gold: d.gold,
+        aggro: 340, reach: d.reach, w: d.w, h: d.h, atkCd: d.atkCd, windup: d.windup,
+        ranged: !!d.ranged, leaper: !!d.leaper, boss: true, scale: d.scale,
+        base: d.base, bossName: d.ar, bossColor: d.color
+      };
+    }
+  };
+
+  B.spawn = function (regionIndex, x, y, level) {
+    B.register();
+    const d = B.forRegion(regionIndex);
+    const e = new SR.Enemy('boss_' + d.id, x, y, Math.max(6, level + 2), false);
+    e.boss = true;
+    e.bossName = d.ar;
+    e.bossColor = d.color;
+    e.bossDef = d;
+    e.hp = e.maxHp;
+    return e;
+  };
+
+  B.drawBar = function (g, boss, W) {
+    if (!boss || boss.dead) return;
+    const w = Math.min(220, W * 0.62), x = (W - w) / 2, y = 14;
+    g.save();
+    g.fillStyle = 'rgba(6,4,10,.8)';
+    g.fillRect(x - 2, y - 2, w + 4, 12);
+    g.fillStyle = '#2a0d14'; g.fillRect(x, y, w, 8);
+    const pct = Math.max(0, boss.hp / boss.maxHp);
+    const grd = g.createLinearGradient(x, y, x + w, y);
+    grd.addColorStop(0, '#ff3b52'); grd.addColorStop(1, boss.bossColor || '#ffa733');
+    g.fillStyle = grd; g.fillRect(x, y, w * pct, 8);
+    g.strokeStyle = 'rgba(255,215,106,.65)'; g.lineWidth = 1; g.strokeRect(x - 0.5, y - 0.5, w + 1, 9);
+    g.fillStyle = '#ffe08a'; g.font = 'bold 7px "Trebuchet MS",sans-serif'; g.textAlign = 'center';
+    g.fillText(boss.bossName + (boss.phase2 ? ' — الغضب' : ''), W / 2, y + 18);
+    g.restore();
+  };
+})();
+
+</script>
+<script>
 /* Shadow Realms — player character */
 (function () {
   const T = SR.TILE, G = SR.GRAVITY;
@@ -2095,7 +2225,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     }
 
     // attack
-    if (SR.Engine.pressed('attack') && !attacking && this.state !== 'dodge' && this.state !== 'hurt') {
+    if ((SR.Engine.pressed('attack') || SR.Engine.input.attack) && !attacking && this.state !== 'dodge' && this.state !== 'hurt') {
       const next = (this.comboT > 0) ? ((this.combo % 3) + 1) : 1;
       this.combo = next; this.comboT = 0.9;
       this.setState('attack' + next);
@@ -2300,7 +2430,13 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     this.state = 'idle'; this.stateT = 0; this.animT = Math.random() * 2;
     this.atkCd = Math.random() * 0.6;
     this.onGround = false; this.hurtT = 0; this.dead = false; this.deadT = 0; this.gone = false;
-    this.anim = SR.Art.enemies[type] || SR.Art.enemies.skeleton;
+    this.anim = SR.Art.enemies[t.base || type] || SR.Art.enemies.skeleton;
+    this.boss = !!t.boss;
+    this.scale = t.scale || 1;
+    this.bossName = t.bossName || '';
+    this.bossColor = t.bossColor || '#ff4d6d';
+    this.phase2 = false;
+    this.specialT = 3.5;
     this.attackDone = false;
     this.baseY = y;
     this.bobT = Math.random() * 6;
@@ -2324,6 +2460,23 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     if (this.atkCd > 0) this.atkCd -= dt;
     if (this.hurtT > 0) this.hurtT -= dt;
     if (this.marked > 0) this.marked -= dt;
+    if (this.boss) {
+      if (!this.phase2 && this.hp < this.maxHp * 0.5) {
+        this.phase2 = true;
+        this.speed *= 1.28;
+        this.t = Object.assign({}, this.t, { atkCd: this.t.atkCd * 0.72, windup: this.t.windup * 0.85 });
+        SR.Engine.text(this.x, this.y - this.h - 10, 'الغضب!', this.bossColor, 11, true);
+        SR.Engine.burst(this.x, this.y - this.h * 0.5, { n: 30, col: [this.bossColor, '#fff'], spd: 140, life: 0.7 });
+        SR.Engine.cam.shake(4, 0.3);
+      }
+      if (this.phase2) {
+        this.specialT -= dt;
+        if (this.specialT <= 0) {
+          this.specialT = 5.5;
+          if (game.combat && game.combat.enemyRadial) game.combat.enemyRadial(this, { n: 8, dmg: this.dmg * 0.7, speed: 120, color: this.bossColor });
+        }
+      }
+    }
     if (this.slowT > 0) { this.slowT -= dt; if (this.slowT <= 0) this.slowMul = 1; }
 
     if (this.state === 'hurt') {
@@ -2454,6 +2607,15 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     else idx = Math.floor(this.animT * 2.5) % list.length;
     const img = list[idx] || list[0];
     const px = Math.round(this.x - camX), py = Math.round(this.y - camY);
+    if (this.boss && !this.dead) {
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      const br = 34 * (this.scale || 1);
+      const gr = g.createRadialGradient(px, py - this.h * 0.6, 4, px, py - this.h * 0.6, br);
+      gr.addColorStop(0, 'rgba(255,80,90,.26)'); gr.addColorStop(1, 'rgba(255,60,40,0)');
+      g.fillStyle = gr; g.fillRect(px - br, py - this.h - br, br * 2, br * 2 + this.h);
+      g.restore();
+    }
     if (this.elite && !this.dead) {
       g.save();
       g.globalCompositeOperation = 'lighter';
@@ -2466,6 +2628,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     if (this.dead) g.globalAlpha = Math.max(0, 1 - this.deadT / 1.4);
     g.translate(px, py);
     if (this.elite) g.scale(1.15, 1.15);
+    if (this.scale && this.scale !== 1) g.scale(this.scale, this.scale);
     g.scale(this.facing, 1);
     if (this.hurtT > 0) { g.globalAlpha = 0.9; }
     g.drawImage(img, -SR.SPRITE.AX, -SR.SPRITE.AY);
@@ -2566,6 +2729,20 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       dmg: opts.dmg, team: 'enemy', color: opts.color || '#b46bff',
       life: 2.2, r: 4, trail: 0
     });
+  };
+
+  Combat.prototype.enemyRadial = function (src, opts) {
+    const n = opts.n || 8, spd = opts.speed || 120;
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.2;
+      this.projs.push({
+        x: src.x, y: src.y - src.h * 0.5,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        dmg: opts.dmg, team: 'enemy', color: opts.color || '#ff4d6d',
+        life: 2.0, r: 4, trail: 0
+      });
+    }
+    SR.Engine.burst(src.x, src.y - src.h * 0.5, { n: 16, col: [opts.color || '#ff4d6d', '#fff'], spd: 90, life: 0.5 });
   };
 
   Combat.prototype.update = function (dt, game) {
@@ -3151,6 +3328,230 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
 </script>
 <script>
+/* Shadow Realms — world map (travel between regions) */
+(function () {
+  const M = (SR.Map = {});
+  let root = null, gridEl = null;
+
+  function el(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = txt;
+    return e;
+  }
+
+  M.build = function () {
+    if (root) return;
+    root = el('div', 'screen hidden'); root.id = 'map-screen';
+    const panel = el('div', 'inv-panel map-panel');
+    const head = el('div', 'inv-head');
+    head.appendChild(el('span', 'inv-title', 'خريطة العالم'));
+    const close = el('button', 'inv-close', '×');
+    close.addEventListener('click', () => M.close());
+    head.appendChild(close);
+    panel.appendChild(head);
+    gridEl = el('div', 'map-grid');
+    panel.appendChild(gridEl);
+    root.appendChild(panel);
+    document.getElementById('stage').appendChild(root);
+    root.addEventListener('pointerdown', (e) => { if (e.target === root) M.close(); });
+  };
+
+  function render() {
+    const p = SR.Game.player; if (!p) return;
+    gridEl.innerHTML = '';
+    SR.REGIONS.forEach((reg, i) => {
+      const unlocked = SR.Game.isUnlocked(i);
+      const boss = SR.Bosses.forRegion(i);
+      const beaten = SR.Game.bossBeaten(i);
+      const card = el('button', 'map-card' + (unlocked ? '' : ' locked') + (i === SR.Game.regionIndex ? ' here' : ''));
+      card.style.setProperty('--rc', reg.sky[1]);
+      card.appendChild(el('span', 'map-num', i + 1));
+      card.appendChild(el('span', 'map-name', reg.name));
+      card.appendChild(el('span', 'map-en', reg.en));
+      const st = el('span', 'map-state', !unlocked ? 'مقفولة' : beaten ? '✔ تم إسقاط الزعيم' : 'الزعيم: ' + boss.ar);
+      card.appendChild(st);
+      if (i === SR.Game.regionIndex) card.appendChild(el('span', 'map-here', 'أنت هنا'));
+      card.addEventListener('click', () => {
+        if (!unlocked) { SR.UI.toast('أكمل المنطقة السابقة أولاً'); return; }
+        if (i === SR.Game.regionIndex) { M.close(); return; }
+        M.close();
+        SR.Game.travelTo(i);
+      });
+      gridEl.appendChild(card);
+    });
+  }
+
+  M.open = function () {
+    M.build();
+    root.classList.remove('hidden');
+    SR.Game.paused = true;
+    if (SR.UI.hideSkillbar) SR.UI.hideSkillbar(true);
+    render();
+  };
+  M.close = function () {
+    if (!root) return;
+    root.classList.add('hidden');
+    SR.Game.paused = false;
+    if (SR.UI.hideSkillbar) SR.UI.hideSkillbar(false);
+  };
+  M.isOpen = function () { return root && !root.classList.contains('hidden'); };
+  M.toggle = function () { if (M.isOpen()) M.close(); else M.open(); };
+})();
+
+</script>
+<script>
+/* Shadow Realms — quests & quest log */
+(function () {
+  const Q = (SR.Quests = {});
+  let root = null, listEl = null, headEl = null;
+
+  Q.LIST = [
+    { id: 'q_kill10', ar: 'صيد الوحوش', desc: 'اقتل 10 وحوش', type: 'kill', target: 10, reward: { gold: 120, xp: 80 } },
+    { id: 'q_boss0', ar: 'سيد الغابة', desc: 'اهزم حارس الأشواك في الغابة المظلمة', type: 'boss', region: 0, target: 1, reward: { gold: 200, gems: 2, xp: 200 } },
+    { id: 'q_loot3', ar: 'جامع الغنائم', desc: 'اجمع 3 قطع معدات', type: 'loot', target: 3, reward: { gold: 150, xp: 60 } },
+    { id: 'q_boss2', ar: 'ملك القبور', desc: 'اهزم ملك القبور في المقبرة القديمة', type: 'boss', region: 2, target: 1, reward: { gold: 400, gems: 3, xp: 400 } },
+    { id: 'q_kill40', ar: 'مذبحة الظلال', desc: 'اقتل 40 وحشاً', type: 'kill', target: 40, reward: { gold: 400, gems: 2, xp: 300 } },
+    { id: 'q_boss4', ar: 'سيد القلعة', desc: 'اهزم سيد القلعة المظلمة', type: 'boss', region: 4, target: 1, reward: { gold: 600, gems: 4, xp: 600 } },
+    { id: 'q_boss7', ar: 'ملك الظلال', desc: 'اهزم ملك الظلال في عالم الشياطين', type: 'boss', region: 7, target: 1, reward: { gold: 1200, gems: 8, xp: 1200 } }
+  ];
+
+  Q.state = {};
+  Q.reset = function () {
+    Q.state = {};
+    for (const q of Q.LIST) Q.state[q.id] = { n: 0, done: false, claimed: false };
+  };
+  Q.ensure = function () {
+    if (!Q.state || !Object.keys(Q.state).length) Q.reset();
+    for (const q of Q.LIST) if (!Q.state[q.id]) Q.state[q.id] = { n: 0, done: false, claimed: false };
+  };
+
+  Q.active = function () { Q.ensure(); return Q.LIST.filter((q) => !Q.state[q.id].claimed); };
+
+  function progress(q, add) {
+    Q.ensure();
+    const st = Q.state[q.id];
+    if (!st || st.done) return;
+    st.n = Math.min(q.target, st.n + add);
+    if (st.n >= q.target) {
+      st.done = true;
+      SR.Engine.text(SR.Game.player.x, SR.Game.player.y - 60, 'مهمة مكتملة: ' + q.ar, '#ffd76a', 10, true);
+      SR.Audio.play('levelup');
+      if (SR.UI.toast) SR.UI.toast('مهمة مكتملة: ' + q.ar);
+    }
+  }
+
+  Q.onKill = function (enemy) {
+    for (const q of Q.LIST) if (q.type === 'kill') progress(q, 1);
+    if (enemy && enemy.boss) {
+      for (const q of Q.LIST) if (q.type === 'boss' && q.region === (enemy.bossDef ? enemy.bossDef.region : -1)) progress(q, 1);
+    }
+  };
+  Q.onLoot = function () {
+    for (const q of Q.LIST) if (q.type === 'loot') progress(q, 1);
+  };
+  Q.onGold = function () { };
+
+  Q.claim = function (id) {
+    Q.ensure();
+    const q = Q.LIST.find((x) => x.id === id);
+    const st = Q.state[id];
+    if (!q || !st || !st.done || st.claimed) return false;
+    st.claimed = true;
+    const p = SR.Game.player;
+    if (q.reward.gold) p.gold += q.reward.gold;
+    if (q.reward.gems) p.gems += q.reward.gems;
+    if (q.reward.xp) p.giveXp(q.reward.xp);
+    SR.Audio.play('coin');
+    if (SR.UI.toast) SR.UI.toast('مكافأة: ' + (q.reward.gold || 0) + ' ذهب' + (q.reward.gems ? ' · ' + q.reward.gems + ' جوهرة' : ''));
+    return true;
+  };
+
+  Q.doneCount = function () {
+    Q.ensure();
+    return Q.LIST.filter((q) => Q.state[q.id].claimed).length;
+  };
+  Q.readyCount = function () {
+    Q.ensure();
+    return Q.LIST.filter((q) => Q.state[q.id].done && !Q.state[q.id].claimed).length;
+  };
+
+  /* ---------- screen ---------- */
+  function el(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = txt;
+    return e;
+  }
+
+  Q.build = function () {
+    if (root) return;
+    root = el('div', 'screen hidden'); root.id = 'quest-screen';
+    const panel = el('div', 'inv-panel quest-panel');
+    const head = el('div', 'inv-head');
+    headEl = el('span', 'inv-title', 'المهام');
+    head.appendChild(headEl);
+    const close = el('button', 'inv-close', '×');
+    close.addEventListener('click', () => Q.close());
+    head.appendChild(close);
+    panel.appendChild(head);
+    listEl = el('div', 'quest-list');
+    panel.appendChild(listEl);
+    root.appendChild(panel);
+    document.getElementById('stage').appendChild(root);
+    root.addEventListener('pointerdown', (e) => { if (e.target === root) Q.close(); });
+  };
+
+  function render() {
+    Q.ensure();
+    headEl.textContent = 'المهام — ' + Q.doneCount() + '/' + Q.LIST.length + ' مكتملة';
+    listEl.innerHTML = '';
+    for (const q of Q.LIST) {
+      const st = Q.state[q.id];
+      const row = el('div', 'quest-row' + (st.claimed ? ' claimed' : st.done ? ' done' : ''));
+      const info = el('div', 'quest-info');
+      info.appendChild(el('div', 'quest-name', q.ar));
+      info.appendChild(el('div', 'quest-desc', q.desc));
+      const bar = el('div', 'quest-bar');
+      const fill = el('i');
+      fill.style.width = Math.round((st.n / q.target) * 100) + '%';
+      bar.appendChild(fill);
+      info.appendChild(bar);
+      info.appendChild(el('div', 'quest-prog', st.n + ' / ' + q.target));
+      row.appendChild(info);
+      const rw = el('div', 'quest-reward');
+      if (q.reward.gold) rw.appendChild(el('span', 'rw gold', q.reward.gold));
+      if (q.reward.gems) rw.appendChild(el('span', 'rw gem', q.reward.gems));
+      if (q.reward.xp) rw.appendChild(el('span', 'rw xp', q.reward.xp + ' XP'));
+      row.appendChild(rw);
+      const btn = el('button', 'mbtn primary quest-btn', st.claimed ? 'تم' : st.done ? 'استلام' : 'قيد التنفيذ');
+      btn.disabled = !st.done || st.claimed;
+      btn.addEventListener('click', () => { if (Q.claim(q.id)) render(); });
+      row.appendChild(btn);
+      listEl.appendChild(row);
+    }
+  }
+
+  Q.open = function () {
+    Q.build();
+    root.classList.remove('hidden');
+    SR.Game.paused = true;
+    if (SR.UI.hideSkillbar) SR.UI.hideSkillbar(true);
+    render();
+  };
+  Q.close = function () {
+    if (!root) return;
+    root.classList.add('hidden');
+    SR.Game.paused = false;
+    if (SR.UI.hideSkillbar) SR.UI.hideSkillbar(false);
+  };
+  Q.isOpen = function () { return root && !root.classList.contains('hidden'); };
+  Q.toggle = function () { if (Q.isOpen()) Q.close(); else Q.open(); };
+  Q.render = render;
+})();
+
+</script>
+<script>
 /* Shadow Realms — game orchestration */
 (function () {
   const V = SR.VIEW, T = SR.TILE;
@@ -3231,12 +3632,20 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     if (bag) bag.addEventListener('click', () => { SR.Audio.unlock(); SR.Inv.toggle(); });
     const chr = document.getElementById('btn-char');
     if (chr) chr.addEventListener('click', () => { SR.Audio.unlock(); SR.Char.toggle(); });
+    const mapBtn = document.getElementById('btn-map');
+    if (mapBtn) mapBtn.addEventListener('click', () => { SR.Audio.unlock(); SR.Map.toggle(); });
+    const qBtn = document.getElementById('btn-quests');
+    if (qBtn) qBtn.addEventListener('click', () => { SR.Audio.unlock(); SR.Quests.toggle(); });
     addEventListener('keydown', (e) => {
       if (e.code === 'KeyI') { e.preventDefault(); if (Game.state === 'playing') SR.Inv.toggle(); }
       if (e.code === 'KeyC') { e.preventDefault(); if (Game.state === 'playing') SR.Char.toggle(); }
+      if (e.code === 'KeyM') { e.preventDefault(); if (Game.state === 'playing') SR.Map.toggle(); }
+      if (e.code === 'KeyJ') { e.preventDefault(); if (Game.state === 'playing') SR.Quests.toggle(); }
       if (e.code === 'Escape') {
         if (SR.Inv && SR.Inv.isOpen()) SR.Inv.close();
         else if (SR.Char && SR.Char.isOpen()) SR.Char.close();
+        else if (SR.Map && SR.Map.isOpen()) SR.Map.close();
+        else if (SR.Quests && SR.Quests.isOpen()) SR.Quests.close();
       }
       if (Game.state === 'playing' && Game.player) {
         const m = { Digit1: 0, Digit2: 1, Digit3: 2 }[e.code];
@@ -3253,6 +3662,41 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     const s = Game.loadSave();
     const btn = document.getElementById('btn-continue');
     if (s) { btn.disabled = false; btn.textContent = 'استكمال اللعب (Lv.' + s.level + ')'; }
+  };
+
+  /* ---------- regions, travel ---------- */
+  Game.unlocked = [true, false, false, false, false, false, false, false];
+  Game.beaten = [];
+  Game.isUnlocked = function (i) { return !!Game.unlocked[i]; };
+  Game.bossBeaten = function (i) { return Game.beaten.indexOf(i) >= 0; };
+  Game.unlockRegion = function (i) {
+    if (i < 0 || i >= SR.REGIONS.length) return false;
+    if (Game.unlocked[i]) return false;
+    Game.unlocked[i] = true;
+    if (SR.UI.toast) SR.UI.toast('فتحت منطقة: ' + SR.REGIONS[i].name);
+    return true;
+  };
+
+  Game.snapshot = function () {
+    const p = Game.player; if (!p) return null;
+    return {
+      classId: Game.classId, region: Game.regionIndex,
+      level: p.level, xp: p.xp, xpNext: p.xpNext, maxHp: p.maxHp, maxMp: p.maxMp,
+      atk: p.atk, def: p.def, baseAtk: p.baseAtk, baseDef: p.baseDef,
+      gold: p.gold, gems: p.gems, potions: p.potions,
+      inventory: p.inventory, equipment: p.equipment,
+      skillRanks: p.skillRanks, passiveRanks: p.passiveRanks, skillPoints: p.skillPoints
+    };
+  };
+
+  Game.travelTo = function (i) {
+    if (!Game.isUnlocked(i)) { if (SR.UI.toast) SR.UI.toast('المنطقة مقفولة'); return false; }
+    const snap = Game.snapshot();
+    Game.regionIndex = i;
+    Game._endShown = false;
+    Game.start(Game.classId, snap);
+    SR.UI.zone(SR.REGIONS[i].name);
+    return true;
   };
 
   /* ---------- start ---------- */
@@ -3274,15 +3718,27 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       if (save.skillRanks) p.skillRanks = save.skillRanks;
       if (save.passiveRanks) p.passiveRanks = save.passiveRanks;
       if (save.skillPoints) p.skillPoints = save.skillPoints;
+      if (save.unlocked) Game.unlocked = save.unlocked;
+      if (save.beaten) Game.beaten = save.beaten;
+      if (save.quests && SR.Quests) SR.Quests.state = save.quests;
       p.recalc(); p.refreshFrames();
     }
     Game.player = p;
+    if (SR.Quests && SR.Quests.ensure) SR.Quests.ensure();
     if (SR.UI.syncSkills) SR.UI.syncSkills(p);
     Game.combat = new SR.Combat(Game);
     Game.coins = [];
     Game.items = [];
     Game.paused = false;
     Game.enemies = lvl.spawns.map((s) => new SR.Enemy(s.type, s.x, s.y, Math.max(1, p.level + (Math.random() < 0.25 ? 1 : 0)), s.elite));
+    Game.boss = null;
+    if (SR.Bosses && !Game.bossBeaten(Game.regionIndex)) {
+      const gy = SR.World.groundYAt(lvl.exitX - 40, lvl.start.y - 6);
+      const boss = SR.Bosses.spawn(Game.regionIndex, lvl.exitX - 90, gy - 2, p.level);
+      Game.enemies.push(boss);
+      Game.boss = boss;
+    }
+    Game._endShown = false;
     if (!save) {
       const starter = SR.Items.generate(1, 'weapon');
       starter.rarity = 'common'; starter.name = 'سيف المبتدئ';
@@ -3375,7 +3831,15 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     // exit marker
     if (p.x > lvl.exitX && !Game._endShown) {
       Game._endShown = true;
-      SR.UI.zone('نهاية ' + lvl.region.name + ' — المناطق التالية في مرحلة القصة');
+      const next = Game.regionIndex + 1;
+      if (Game.bossBeaten(Game.regionIndex)) {
+        if (Game.unlockRegion(next)) SR.UI.zone('نهاية ' + lvl.region.name + ' — فتحت ' + SR.REGIONS[next].name);
+        else SR.UI.zone('نهاية ' + lvl.region.name);
+        Game.save();
+        setTimeout(() => { if (Game.state === 'playing' && !SR.Map.isOpen()) SR.Map.open(); }, 700);
+      } else {
+        SR.UI.zone('اهزم زعيم المنطقة أولاً: ' + (Game.boss ? Game.boss.bossName : ''));
+      }
     }
 
     SR.UI.update(p, Game);
@@ -3419,6 +3883,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       const dx = p.x - d.x, dy = (p.y - 12) - d.y;
       if (dx * dx + dy * dy < 700 && !p.dead) {
         if (p.addItem(d.item)) {
+          if (SR.Quests) SR.Quests.onLoot();
           SR.Engine.text(p.x, p.y - 40, d.item.name, SR.Items.color(d.item), 8);
           SR.Audio.play('coin');
           Game.items.splice(i, 1);
@@ -3495,6 +3960,8 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
   Game.onEnemyKilled = function (e, opts) {
     const p = Game.player;
     p.giveXp(e.t.xp);
+    if (SR.Quests) SR.Quests.onKill(e);
+    if (e.boss) Game.onBossDefeated(e);
     const n = 1 + Math.floor(Math.random() * 3);
     for (let i = 0; i < n; i++) {
       Game.coins.push({
@@ -3514,6 +3981,58 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     Game.save();
   };
 
+  Game.onBossDefeated = function (e) {
+    const p = Game.player, def = e.bossDef || SR.Bosses.forRegion(Game.regionIndex);
+    if (Game.beaten.indexOf(Game.regionIndex) < 0) Game.beaten.push(Game.regionIndex);
+    const gold = def.gold || 200, gems = (def.reward && def.reward.gems) || 2;
+    p.gold += gold; p.gems += gems;
+    const item = SR.Items.generate(p.level + 3, null, 3);
+    item.rarity = ['epic', 'legendary', 'legendary', 'mythic'][Math.floor(Math.random() * 4)];
+    item.name = item.name + ' (زعيم)';
+    p.addItem(item);
+    Game.unlockRegion(Game.regionIndex + 1);
+    Game.boss = null;
+    SR.Engine.cam.shake(6, 0.5);
+    SR.Engine.burst(e.x, e.y - e.h * 0.5, { n: 60, col: ['#ffd76a', '#ff8a3a', '#fff'], spd: 180, life: 1.2, grav: -30 });
+    SR.Audio.play('levelup');
+    Game.showBossReward(def, gold, gems, item);
+    Game.save();
+  };
+
+  Game.showBossReward = function (def, gold, gems, item) {
+    let el2 = document.getElementById('boss-reward');
+    if (!el2) {
+      el2 = document.createElement('div');
+      el2.id = 'boss-reward';
+      document.getElementById('stage').appendChild(el2);
+    }
+    el2.innerHTML = '';
+    el2.classList.remove('hidden');
+    const box = document.createElement('div'); box.className = 'br-box';
+    const h = document.createElement('div'); h.className = 'br-title'; h.textContent = 'سقط ' + def.ar;
+    box.appendChild(h);
+    const sub = document.createElement('div'); sub.className = 'br-sub'; sub.textContent = 'مكافأة الزعيم';
+    box.appendChild(sub);
+    const rw = document.createElement('div'); rw.className = 'br-row';
+    rw.innerHTML = '<span class="rw gold">' + gold + '</span><span class="rw gem">' + gems + '</span>';
+    box.appendChild(rw);
+    const it = document.createElement('div'); it.className = 'br-item';
+    it.style.color = SR.Items.color(item);
+    it.textContent = item.name + ' — ' + SR.Items.rarityAr(item);
+    box.appendChild(it);
+    const nextI = Game.regionIndex + 1;
+    if (nextI < SR.REGIONS.length) {
+      const nx = document.createElement('div'); nx.className = 'br-next';
+      nx.textContent = 'فتحت منطقة: ' + SR.REGIONS[nextI].name;
+      box.appendChild(nx);
+    }
+    const btn = document.createElement('button'); btn.className = 'mbtn primary br-btn'; btn.textContent = 'متابعة';
+    btn.addEventListener('click', () => { el2.classList.add('hidden'); Game.paused = false; });
+    box.appendChild(btn);
+    el2.appendChild(box);
+    Game.paused = true;
+  };
+
   Game.onHit = function (target, dmg, crit) {
     if (crit) Game.hitstop = Math.max(Game.hitstop, 0.05);
   };
@@ -3528,7 +4047,8 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
         atk: p.atk, def: p.def, baseAtk: p.baseAtk, baseDef: p.baseDef,
         gold: p.gold, gems: p.gems, potions: p.potions,
         inventory: p.inventory, equipment: p.equipment,
-        skillRanks: p.skillRanks, passiveRanks: p.passiveRanks, skillPoints: p.skillPoints
+        skillRanks: p.skillRanks, passiveRanks: p.passiveRanks, skillPoints: p.skillPoints,
+        unlocked: Game.unlocked, beaten: Game.beaten, quests: (SR.Quests ? SR.Quests.state : null)
       }));
     } catch (e) { }
   };
@@ -3551,6 +4071,31 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     SR.World.drawTiles(g, cx, cy);
     SR.World.drawTorches(g, cx, cy, Game.time);
 
+    // exit portal
+    {
+      const lvl = SR.World.level, ex = Math.round(lvl.exitX + 8 - cx);
+      if (ex > -60 && ex < V.W + 60) {
+        const gy = SR.World.groundYAt(lvl.exitX, lvl.start.y - 6);
+        const ey = Math.round(gy - cy);
+        const t = Game.time * 2;
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        const grd = g.createLinearGradient(ex - 14, ey - 46, ex + 14, ey);
+        const open = Game.bossBeaten(Game.regionIndex);
+        grd.addColorStop(0, open ? 'rgba(120,220,255,.0)' : 'rgba(255,120,90,.0)');
+        grd.addColorStop(0.5, open ? 'rgba(120,220,255,.55)' : 'rgba(255,120,90,.45)');
+        grd.addColorStop(1, open ? 'rgba(120,220,255,.0)' : 'rgba(255,120,90,.0)');
+        g.fillStyle = grd;
+        g.beginPath(); g.ellipse(ex, ey - 24, 12 + Math.sin(t) * 1.5, 26, 0, 0, 7); g.fill();
+        g.strokeStyle = open ? '#9fe8ff' : '#ff9a6a'; g.lineWidth = 1.4;
+        g.beginPath(); g.ellipse(ex, ey - 24, 13, 27, 0, 0, 7); g.stroke();
+        g.restore();
+        g.fillStyle = open ? '#bfefff' : '#ffc9a8';
+        g.font = 'bold 6px "Trebuchet MS",sans-serif'; g.textAlign = 'center';
+        g.fillText(open ? 'بوابة السفر' : 'الزعيم مغلق للبوابة', ex, ey - 56);
+        g.textAlign = 'left';
+      }
+    }
     Game.drawItems(g, cx, cy);
     // coins
     for (const c of Game.coins) {
@@ -3568,6 +4113,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     }
 
     Game.combat.draw(g, cx, cy);
+    if (Game.boss && !Game.boss.dead && Math.abs(Game.boss.x - Game.player.x) < 420) SR.Bosses.drawBar(g, Game.boss, V.W);
     SR.Engine.light(Game.player.x, Game.player.y - 16, 54, '#ffd0a0', 0.22);
     SR.Engine.drawParticles(g, cx, cy);
     SR.Engine.drawTexts(g, cx, cy);
