@@ -502,6 +502,79 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     demon:    { skin: '#8a1f2f', cloth: '#4a0e1a', cloth2: '#2a060e', armor: '#6a1020', armor2: '#3a0810', leather: '#3a0a10', metal: '#ff8a6a', hair: '#1a0408', eye: '#ffd700' }
   };
 
+
+  /* ---------- non-humanoid enemies ---------- */
+  A.buildSpider = function (pal) {
+    const F = { idle: [], walk: [], attack: [], hurt: [], dead: [] };
+    const frame = (fn) => { const c = mk(SW, SH), g = g2(c); fn(g); OUTLINE(c, '#0d0713'); return c; };
+    const cx = AX, cy = AY - 8;
+    const body = (g, t, rear) => {
+      const lift = rear ? 4 : 0;
+      // legs
+      for (let i = 0; i < 4; i++) {
+        const side = i < 2 ? -1 : 1, k = i % 2;
+        const ph = t * Math.PI * 2 + i * 0.9;
+        const hx = cx + side * (4 + k * 3), hy = cy - 2 + k * 2;
+        const kx = hx + side * (7 + Math.sin(ph) * 2), ky = hy - 7 + Math.cos(ph) * 1.5;
+        const fx = kx + side * (6 + Math.cos(ph) * 3), fy = AY - Math.abs(Math.sin(ph)) * 3;
+        LINE(g, hx, hy, kx, ky, pal.leg, 2);
+        LINE(g, kx, ky, fx, fy, pal.leg, 1);
+      }
+      // abdomen + head
+      DISC(g, cx - 2, cy - 1 - lift, 6, pal.body);
+      DISC(g, cx - 3, cy - 3 - lift, 3, shade(pal.body, 0.18));
+      DISC(g, cx + 5, cy + 1 - lift, 4, pal.body);
+      R(g, cx + 6, cy - lift, 3, 2, pal.eye);
+      R(g, cx + 5, cy + 3 - lift, 2, 1, pal.eye);
+      P(g, cx + 8, cy - 2 - lift, '#fff');
+      // mandibles
+      LINE(g, cx + 8, cy + 3 - lift, cx + 10, cy + 5 - lift, pal.leg, 1);
+    };
+    F.idle = [0, 0.5].map((t) => frame((g) => body(g, t, false)));
+    for (let i = 0; i < 4; i++) F.walk.push(frame((g) => body(g, i / 4, false)));
+    F.attack = [0, 0.5, 0.9, 0.6].map((t) => frame((g) => body(g, t, true)));
+    F.hurt = [frame((g) => body(g, 0.25, false))];
+    F.dead = [0, 1, 2, 3].map((i) => {
+      const c = mk(SW, SH), g = g2(c);
+      g.save(); g.translate(cx, AY - 4); g.rotate(i * 0.4); g.scale(1, 1 - i * 0.15); g.translate(-cx, -AY + 4);
+      body(g, 0.5, false); g.restore(); OUTLINE(c, '#0d0713'); return c;
+    });
+    return F;
+  };
+
+  A.buildBat = function (pal) {
+    const F = { idle: [], walk: [], attack: [], hurt: [], dead: [] };
+    const frame = (fn) => { const c = mk(SW, SH), g = g2(c); fn(g); OUTLINE(c, '#0d0713'); return c; };
+    const cx = AX, cy = AY - 26;
+    const body = (g, flap, dive) => {
+      const wy = flap * 7;
+      // wings
+      for (const side of [-1, 1]) {
+        const sx = cx + side * 2, sy = cy;
+        const ex = cx + side * (14 + (dive ? 2 : 0)), ey = cy - 4 + wy;
+        LINE(g, sx, sy, ex, ey, pal.wing, 2);
+        LINE(g, sx, sy + 2, cx + side * 10, cy + 6 + wy * 0.6, pal.wing, 2);
+        LINE(g, ex, ey, cx + side * 10, cy + 6 + wy * 0.6, pal.wing, 1);
+        LINE(g, ex, ey, cx + side * 11, cy - 2 + wy, shade(pal.wing, 0.2), 1);
+      }
+      DISC(g, cx, cy, 4, pal.body);
+      R(g, cx - 2, cy - 4, 5, 3, shade(pal.body, 0.2));
+      P(g, cx + 2, cy - 1, pal.eye); P(g, cx - 2, cy - 1, pal.eye);
+      // fangs
+      P(g, cx + 1, cy + 4, '#fff'); P(g, cx - 1, cy + 4, '#fff');
+    };
+    F.idle = [0, 1].map((f) => frame((g) => body(g, f, false)));
+    for (let i = 0; i < 4; i++) F.walk.push(frame((g) => body(g, i % 2, false)));
+    F.attack = [frame((g) => body(g, 1, true)), frame((g) => body(g, 0, true)), frame((g) => body(g, -1, true))];
+    F.hurt = [frame((g) => body(g, 0.5, false))];
+    F.dead = [0, 1, 2].map((i) => {
+      const c = mk(SW, SH), g = g2(c);
+      g.save(); g.translate(cx, cy); g.rotate(i * 0.7); g.translate(-cx, -cy);
+      body(g, 0, false); g.restore(); OUTLINE(c, '#0d0713'); return c;
+    });
+    return F;
+  };
+
   /* ---------- tiles ---------- */
   function buildTiles(region) {
     const T = SR.TILE, out = {};
@@ -694,7 +767,10 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       knight: buildHumanoidEnemy(A.PALS.knight, 'sword', 'knight'),
       imp: buildHumanoidEnemy(A.PALS.imp, 'dagger', 'imp'),
       cultist: buildHumanoidEnemy(A.PALS.cultist, 'staff', 'cultist'),
-      demon: buildHumanoidEnemy(A.PALS.demon, 'axe', 'demon')
+      demon: buildHumanoidEnemy(A.PALS.demon, 'axe', 'demon'),
+      spider: A.buildSpider({ body: '#3a2a44', leg: '#241a2e', eye: '#ff4d6d' }),
+      bat: A.buildBat({ body: '#2a1f33', wing: '#3a2a48', eye: '#ffd76a' }),
+      wraith: buildHumanoidEnemy({ skin: '#9ab8c8', cloth: '#2a3a48', cloth2: '#1a2630', armor: '#4a6a80', armor2: '#2a4050', leather: '#1a2630', metal: '#9fd4ff', hair: '#1a2630', eye: '#7fd4ff', hood: '#243444', cape: '#1a2a38' }, 'staff', 'wraith')
     };
     A.tiles = buildTiles(region);
     A.bg = {
@@ -1169,7 +1245,17 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       if (r() < 0.18) decor.push({ type: 'pillar', x: (x - 6) * T, y: groundRow * T, v: 0 });
       if (r() < 0.18) torches.push({ x: (x - 3) * T + 8, y: groundRow * T - 34 });
 
-      if (x > 16 && r() < 0.85) spawns.push({ x: (x - 2) * T, y: groundRow * T - 2, type: pickEnemy(regionIndex, r) });
+      if (x > 16 && r() < 0.9) {
+        const type = pickEnemy(regionIndex, r);
+        const elite = r() < 0.14;
+        const count = (!elite && r() < 0.3) ? 2 + Math.floor(r() * 2) : 1;
+        for (let k = 0; k < count; k++) {
+          spawns.push({
+            x: (x - 2 + k * 1.6) * T, y: groundRow * T - 2,
+            type: type, elite: elite && k === 0
+          });
+        }
+      }
     }
 
     // guaranteed early encounters
@@ -1190,14 +1276,14 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
   function pickEnemy(regionIndex, r) {
     const tables = [
-      ['skeleton', 'skeleton', 'zombie', 'imp'],
-      ['zombie', 'skeleton', 'cultist'],
-      ['skeleton', 'cultist', 'knight'],
-      ['imp', 'zombie', 'skeleton'],
-      ['knight', 'cultist', 'skeleton'],
-      ['knight', 'cultist', 'imp'],
-      ['demon', 'imp', 'knight'],
-      ['demon', 'knight', 'cultist']
+      ['skeleton', 'zombie', 'spider', 'bat', 'imp'],
+      ['zombie', 'skeleton', 'spider', 'cultist', 'bat'],
+      ['skeleton', 'wraith', 'spider', 'cultist', 'bat'],
+      ['spider', 'bat', 'imp', 'zombie'],
+      ['knight', 'cultist', 'wraith', 'skeleton'],
+      ['knight', 'wraith', 'spider', 'cultist'],
+      ['demon', 'imp', 'knight', 'bat'],
+      ['demon', 'wraith', 'knight', 'imp']
     ];
     const t = tables[Math.min(regionIndex, tables.length - 1)];
     return t[Math.floor(r() * t.length)];
@@ -1616,19 +1702,23 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     knight:   { hp: 84, dmg: 13, speed: 50, xp: 32, gold: 16, aggro: 190, reach: 26, w: 14, h: 30, atkCd: 1.2, windup: 0.4 },
     imp:      { hp: 28, dmg: 8, speed: 70, xp: 16, gold: 7, aggro: 200, reach: 20, w: 11, h: 24, atkCd: 0.9, windup: 0.26 },
     cultist:  { hp: 42, dmg: 10, speed: 38, xp: 26, gold: 13, aggro: 230, reach: 120, w: 12, h: 28, atkCd: 1.8, windup: 0.6, ranged: true },
-    demon:    { hp: 130, dmg: 18, speed: 52, xp: 55, gold: 28, aggro: 210, reach: 30, w: 16, h: 32, atkCd: 1.3, windup: 0.42 }
+    demon:    { hp: 130, dmg: 18, speed: 52, xp: 55, gold: 28, aggro: 210, reach: 30, w: 16, h: 32, atkCd: 1.3, windup: 0.42 },
+    spider:   { hp: 26, dmg: 6, speed: 84, xp: 14, gold: 5, aggro: 190, reach: 22, w: 18, h: 16, atkCd: 0.85, windup: 0.22, leaper: true },
+    bat:      { hp: 20, dmg: 7, speed: 66, xp: 12, gold: 4, aggro: 230, reach: 20, w: 14, h: 16, atkCd: 0.95, windup: 0.28, flying: true },
+    wraith:   { hp: 44, dmg: 10, speed: 40, xp: 28, gold: 14, aggro: 250, reach: 150, w: 14, h: 28, atkCd: 1.7, windup: 0.55, ranged: true, flying: true }
   };
   SR.ENEMY_TYPES = TYPES;
 
-  function Enemy(type, x, y, lvl) {
+  function Enemy(type, x, y, lvl, elite) {
     const t = TYPES[type] || TYPES.skeleton;
     this.type = type; this.t = t;
+    this.elite = !!elite;
     this.x = x; this.y = y;
     this.vx = 0; this.vy = 0;
     this.w = t.w; this.h = t.h;
-    this.maxHp = Math.round(t.hp * (1 + (lvl - 1) * 0.16));
+    this.maxHp = Math.round(t.hp * (1 + (lvl - 1) * 0.16) * (elite ? 2.2 : 1));
     this.hp = this.maxHp;
-    this.dmg = t.dmg * (1 + (lvl - 1) * 0.12);
+    this.dmg = t.dmg * (1 + (lvl - 1) * 0.12) * (elite ? 1.35 : 1);
     this.speed = t.speed * (1 + (lvl - 1) * 0.03);
     this.level = lvl || 1;
     this.facing = -1;
@@ -1637,6 +1727,8 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     this.onGround = false; this.hurtT = 0; this.dead = false; this.deadT = 0; this.gone = false;
     this.anim = SR.Art.enemies[type] || SR.Art.enemies.skeleton;
     this.attackDone = false;
+    this.baseY = y;
+    this.bobT = Math.random() * 6;
   }
 
   Enemy.prototype.rect = function () { return { x: this.x - this.w / 2, y: this.y - this.h, w: this.w, h: this.h }; };
@@ -1672,11 +1764,30 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
         }
       }
       if (this.stateT > wind + 0.45) { this.setState('idle'); this.atkCd = this.t.atkCd; }
+    } else if (this.t.flying) {
+      const adx = p.x - this.x;
+      if (!p.dead && Math.abs(adx) < this.t.aggro) {
+        this.facing = Math.sign(adx) || 1;
+        this.bobT += dt * 3;
+        const targetY = p.y - 26 + Math.sin(this.bobT) * 4;
+        this.y += Math.sign(targetY - this.y) * Math.min(Math.abs(targetY - this.y), 42 * dt);
+        if (Math.abs(adx) > this.t.reach * 0.8) { this.setState('walk'); this.vx = this.facing * this.speed; }
+        else {
+          this.vx *= Math.pow(0.05, dt);
+          if (this.atkCd <= 0) this.setState('attack');
+        }
+      } else {
+        this.setState('idle');
+        this.vx *= Math.pow(0.05, dt);
+        this.bobT += dt * 2;
+        this.y += Math.sin(this.bobT) * 0.35;
+      }
     } else if (!p.dead && dist < this.t.aggro && Math.abs(dy) < 90) {
       this.facing = Math.sign(dx) || 1;
       if (dist <= this.t.reach && this.atkCd <= 0) {
         this.setState('attack');
-        if (!this.t.ranged) this.vx = this.facing * 40;
+        if (this.t.leaper) { this.vy = -230; this.vx = this.facing * 120; }
+        else if (!this.t.ranged) this.vx = this.facing * 40;
       } else if (dist > this.t.reach * 0.8) {
         this.setState('walk');
         this.vx = this.facing * this.speed;
@@ -1698,6 +1809,14 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
   };
 
   Enemy.prototype.applyPhysics = function (dt) {
+    if (this.t.flying) {
+      this.x += this.vx * dt;
+      const L = SR.World.level;
+      if (this.x < 12) this.x = 12;
+      if (L && this.x > L.w - 12) this.x = L.w - 12;
+      if (L && this.y > L.h - 12) this.y = L.h - 12;
+      return;
+    }
     this.vy += G * dt;
     if (this.vy > 600) this.vy = 600;
     // horizontal
@@ -1757,9 +1876,18 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     else idx = Math.floor(this.animT * 2.5) % list.length;
     const img = list[idx] || list[0];
     const px = Math.round(this.x - camX), py = Math.round(this.y - camY);
+    if (this.elite && !this.dead) {
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      const gr = g.createRadialGradient(px, py - this.h * 0.5, 2, px, py - this.h * 0.5, 26);
+      gr.addColorStop(0, 'rgba(255,90,60,.30)'); gr.addColorStop(1, 'rgba(255,60,40,0)');
+      g.fillStyle = gr; g.fillRect(px - 26, py - this.h - 26, 52, 52 + this.h);
+      g.restore();
+    }
     g.save();
     if (this.dead) g.globalAlpha = Math.max(0, 1 - this.deadT / 1.4);
     g.translate(px, py);
+    if (this.elite) g.scale(1.15, 1.15);
     g.scale(this.facing, 1);
     if (this.hurtT > 0) { g.globalAlpha = 0.9; }
     g.drawImage(img, -SR.SPRITE.AX, -SR.SPRITE.AY);
@@ -2129,7 +2257,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     Game.player = p;
     Game.combat = new SR.Combat(Game);
     Game.coins = [];
-    Game.enemies = lvl.spawns.map((s) => new SR.Enemy(s.type, s.x, s.y, Math.max(1, p.level + (Math.random() < 0.25 ? 1 : 0))));
+    Game.enemies = lvl.spawns.map((s) => new SR.Enemy(s.type, s.x, s.y, Math.max(1, p.level + (Math.random() < 0.25 ? 1 : 0)), s.elite));
     Game.hitstop = 0;
     SR.Engine.cam.snap(p.x - V.W / 2, p.y - V.H * 0.7);
     SR.UI.drawPortrait(Game.classId);
@@ -2374,4 +2502,4 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
 </script>
 </body>
-          </html>
+ </html>
