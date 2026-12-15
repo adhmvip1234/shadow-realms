@@ -103,6 +103,43 @@ html,body{margin:0;height:100%;background:#05040a;overflow:hidden;font-family:"S
 @media (orientation:portrait) and (max-width:820px){#rotate-hint{display:flex}}
 #errbox{display:none;position:fixed;left:0;right:0;bottom:0;background:#5a0000;color:#ffd0d0;font:11px monospace;padding:4px;z-index:999;max-height:40%;overflow:auto}
 
+/* ---------- Inventory ---------- */
+#btn-bag{position:absolute;top:56px;right:8px;pointer-events:auto;width:34px;height:34px;border-radius:9px;
+  border:1px solid rgba(200,164,88,.55);background:linear-gradient(180deg,rgba(46,32,58,.92),rgba(16,10,24,.95));
+  color:#e9dcbe;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+#btn-bag:active{transform:translateY(1px)}
+#inv-screen{background:rgba(6,4,10,.86)}
+.inv-panel{width:94%;height:90%;display:flex;flex-direction:column;border:1px solid #6b4f24;border-radius:12px;
+  background:linear-gradient(180deg,rgba(28,20,38,.98),rgba(12,8,18,.98));box-shadow:0 0 30px #000,inset 0 0 30px rgba(120,80,40,.08);overflow:hidden}
+.inv-head{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #3a2c1e;background:linear-gradient(180deg,rgba(60,40,24,.5),transparent)}
+.inv-title{font-size:1.05em;color:#f0d48a;letter-spacing:1px;font-weight:700}
+.inv-count{font-size:.8em;color:#8d7b5c;margin-inline-start:auto}
+.inv-close{width:26px;height:26px;border-radius:7px;border:1px solid #6b4f24;background:#1a1226;color:#e9dcbe;font-size:16px;line-height:1}
+.inv-body{flex:1;display:flex;min-height:0}
+.inv-grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;gap:5px;padding:8px;overflow-y:auto;align-content:start}
+.inv-card{position:relative;aspect-ratio:1;border:1px solid #3a2c1e;border-radius:8px;background:radial-gradient(circle at 50% 35%,#1d1428,#0e0914);
+  display:flex;align-items:center;justify-content:center;padding:0}
+.inv-card.sel{outline:2px solid #f0d48a;outline-offset:1px}
+.inv-card.empty{opacity:.35;border-style:dashed}
+.card-lv{position:absolute;bottom:0;right:3px;font-size:8px;color:#cbb98f}
+.inv-eqcol{width:27%;flex:0 0 auto;display:flex;flex-direction:column;gap:3px;padding:7px 6px;border-inline-start:1px solid #3a2c1e;min-height:0;overflow-y:auto}
+.inv-detcol{width:31%;flex:0 0 auto;display:flex;flex-direction:column;gap:3px;padding:7px 6px;border-inline-start:1px solid #3a2c1e;min-height:0;overflow-y:auto}
+.inv-sub{font-size:.72em;color:#8d7b5c;letter-spacing:1px;margin-bottom:1px;flex:0 0 auto}
+.equip-slots{display:flex;flex-direction:column;gap:3px}
+.equip-row{display:flex;align-items:center;gap:4px;font-size:.74em;background:rgba(22,15,32,.55);border:1px solid #2c2238;border-radius:6px;padding:2px 4px;flex:0 0 auto}
+.slot-name{width:30px;flex:0 0 auto;color:#8d7b5c;font-size:.92em}
+.slot-cell{width:24px;height:24px;flex:0 0 auto;border:1px solid #3a2c1e;border-radius:6px;background:#140e1c;display:flex;align-items:center;justify-content:center;padding:0}
+.slot-cell.empty{opacity:.4}
+.slot-item{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9em}
+.item-detail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;font-size:.82em}
+.item-detail > *{flex:0 0 auto}
+.detail-name{font-weight:700;font-size:1.02em;line-height:1.25}
+.detail-meta{font-size:.85em;opacity:.92;line-height:1.3}
+.detail-stats{display:flex;flex-direction:column;gap:2px;color:#c8e0c0;font-size:.92em;line-height:1.35}
+.stat-line{white-space:nowrap}
+.detail-btn{margin-top:2px;padding:4px 8px;font-size:.9em}
+.detail-hint{color:#6b5c45;font-size:.85em}
+
 </style>
 </head>
 <body>
@@ -125,6 +162,7 @@ html,body{margin:0;height:100%;background:#05040a;overflow:hidden;font-family:"S
         <div class="coin gold"><b id="hud-gold">0</b></div>
         <div class="coin gem"><b id="hud-gem">0</b></div>
       </div>
+      <button id="btn-bag" aria-label="inventory">🎒</button>
       <div id="zone-name">الغابة المظلمة</div>
       <div id="combo" class="hidden"><b id="combo-n">0</b><span>COMBO</span></div>
     </div>
@@ -750,6 +788,31 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
   }
 
   /* ---------- boot ---------- */
+  A.TINTS = {
+    common:    { armor: '#6b5a46', armor2: '#4a3d2e', name: 'جلد' },
+    uncommon:  { armor: '#9aa4b4', armor2: '#5a6474', name: 'فولاذ' },
+    rare:      { armor: '#5a7ab4', armor2: '#34507a', name: 'أزرق' },
+    epic:      { armor: '#8a5ab4', armor2: '#573a7a', name: 'أرجواني' },
+    legendary: { armor: '#d4a43a', armor2: '#8a6a1a', name: 'ذهبي' },
+    mythic:    { armor: '#c2405a', armor2: '#7a2034', name: 'قرمزي' }
+  };
+  A._heroCache = {};
+
+  A.getHero = function (classId, weaponKind, tintKey) {
+    const key = classId + '|' + (weaponKind || 'none') + '|' + (tintKey || 'base');
+    if (A._heroCache[key]) return A._heroCache[key];
+    const c = SR.CLASSES[classId] || SR.CLASSES.warrior;
+    const pal = Object.assign({}, c.pal);
+    if (classId === 'warrior') pal.cape = '#7a2222';
+    if (classId === 'assassin') pal.hood = '#1a1420';
+    if (classId === 'archer') pal.hood = '#2f5a37';
+    const t = A.TINTS[tintKey];
+    if (t) { pal.armor = t.armor; pal.armor2 = t.armor2; }
+    const frames = buildHero(pal, weaponKind || c.weapon);
+    A._heroCache[key] = frames;
+    return frames;
+  };
+
   A.build = function () {
     const region = SR.REGIONS[0];
     A.hero = {};
@@ -1417,6 +1480,192 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
 </script>
 <script>
+/* Shadow Realms — items, loot generation, rarities */
+(function () {
+  const I = (SR.Items = {});
+  const R = SR.RARITY;
+
+  I.TIER = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4, mythic: 5 };
+  I.SLOTS = ['weapon', 'armour', 'helmet', 'boots', 'gloves', 'ring', 'amulet'];
+  I.SLOT_AR = {
+    weapon: 'سلاح', armour: 'درع', helmet: 'خوذة', boots: 'حذاء',
+    gloves: 'قفاز', ring: 'خاتم', amulet: 'قلادة'
+  };
+  I.WEAPONS = [
+    { kind: 'sword', ar: 'سيف', en: 'Sword', atk: 1.0, spd: 1.0 },
+    { kind: 'dual', ar: 'سيفان', en: 'Dual Blades', atk: 0.82, spd: 1.18 },
+    { kind: 'axe', ar: 'فأس', en: 'Axe', atk: 1.28, spd: 0.86 },
+    { kind: 'dagger', ar: 'خنجر', en: 'Dagger', atk: 0.72, spd: 1.3 },
+    { kind: 'bow', ar: 'قوس', en: 'Bow', atk: 0.9, spd: 1.1 },
+    { kind: 'staff', ar: 'عصا سحرية', en: 'Staff', atk: 0.95, spd: 1.0 }
+  ];
+  I.WEAPON_BY_KIND = {};
+  I.WEAPONS.forEach((w) => I.WEAPON_BY_KIND[w.kind] = w);
+
+  const NAMES = {
+    weapon: {
+      sword: ['سيف', 'نصل', 'شفرة'], dual: ['توأم النصال', 'شفرة مزدوجة'], axe: ['فأس', 'بلطة'],
+      dagger: ['خنجر', 'نصل خفي'], bow: ['قوس', 'قوس الصياد'], staff: ['عصا', 'صولجان']
+    },
+    armour: ['درع', 'صدرية', 'حصن'],
+    helmet: ['خوذة', 'قلنسوة', 'تاج'],
+    boots: ['حذاء', 'خف', 'أحذية'],
+    gloves: ['قفاز', 'أصفاد'],
+    ring: ['خاتم', 'حلقة'],
+    amulet: ['قلادة', 'تميمة', 'تعويذة']
+  };
+  const PREFIX = ['الظل', 'اللهب', 'الصقيع', 'العاصفة', 'الحجر', 'الدم', 'النجم', 'الهاوية', 'الفجر', 'الغروب', 'الروح', 'الحديد'];
+  const SUFFIX = ['المحطم', 'القاتل', 'الأبدي', 'الغاضب', 'المقدس', 'الملعون', 'الخفيف', 'الثقيل', 'الدموي', 'الظافر'];
+
+  let uid = 1;
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function rollRarity(luck) {
+    const r = Math.random() * 100 - (luck || 0) * 8;
+    if (r < 1) return 'mythic';
+    if (r < 4) return 'legendary';
+    if (r < 11) return 'epic';
+    if (r < 25) return 'rare';
+    if (r < 50) return 'uncommon';
+    return 'common';
+  }
+
+  I.generate = function (level, slot, luck) {
+    level = Math.max(1, level || 1);
+    slot = slot || pick(I.SLOTS);
+    const rarity = rollRarity(luck);
+    const mult = R[rarity].mult;
+    let kind = null, baseName = '';
+    if (slot === 'weapon') {
+      const w = pick(I.WEAPONS);
+      kind = w.kind;
+      baseName = pick(NAMES.weapon[kind]);
+    } else {
+      baseName = pick(NAMES[slot]);
+    }
+    const name = baseName + ' ' + pick(PREFIX) + (rarity === 'common' ? '' : ' ' + pick(SUFFIX));
+    const lvScale = 1 + (level - 1) * 0.18;
+    const it = {
+      uid: 'it' + (uid++), slot: slot, kind: kind, name: name, rarity: rarity, level: level,
+      atk: 0, def: 0, hp: 0, crit: 0, speed: 0, value: 0
+    };
+    const power = mult * lvScale;
+    if (slot === 'weapon') {
+      const w = I.WEAPON_BY_KIND[kind];
+      it.atk = Math.max(1, Math.round((5 + level * 1.6) * power * w.atk));
+      it.crit = Math.round((2 + mult * 1.4) * 10) / 10;
+      it.speed = w.spd;
+    } else if (slot === 'armour') {
+      it.def = Math.max(1, Math.round((3 + level * 1.2) * power));
+      it.hp = Math.round((10 + level * 4) * power);
+    } else if (slot === 'helmet') {
+      it.def = Math.max(1, Math.round((2 + level * 0.9) * power));
+      it.hp = Math.round((6 + level * 2.5) * power);
+    } else if (slot === 'boots') {
+      it.def = Math.max(1, Math.round((1 + level * 0.6) * power));
+      it.speed = Math.round((3 + mult * 2) * 10) / 10;
+    } else if (slot === 'gloves') {
+      it.def = Math.max(1, Math.round((1 + level * 0.7) * power));
+      it.crit = Math.round((1 + mult) * 10) / 10;
+    } else if (slot === 'ring') {
+      it.atk = Math.round((2 + level * 0.7) * power);
+      it.crit = Math.round((1 + mult * 1.2) * 10) / 10;
+    } else if (slot === 'amulet') {
+      it.hp = Math.round((8 + level * 3) * power);
+      it.def = Math.round((1 + level * 0.5) * power);
+    }
+    it.value = Math.round((6 + level * 3) * mult);
+    return it;
+  };
+
+  I.color = function (item) { return R[item.rarity].color; };
+  I.rarityAr = function (item) { return R[item.rarity].ar; };
+  I.rarityEn = function (item) { return R[item.rarity].name; };
+
+  I.statLine = function (item) {
+    const out = [];
+    if (item.atk) out.push('+' + item.atk + ' هجوم');
+    if (item.def) out.push('+' + item.def + ' دفاع');
+    if (item.hp) out.push('+' + item.hp + ' صحة');
+    if (item.crit) out.push('+' + item.crit + '% كريت');
+    if (item.speed) out.push('+' + Math.round((item.speed - 1) * 100) + '% سرعة');
+    return out;
+  };
+
+  /* glyph per slot, drawn on a canvas for inventory cards */
+  I.drawIcon = function (ctx, item, size) {
+    const g = ctx, k = size / 32;
+    g.clearRect(0, 0, size, size);
+    g.save(); g.scale(k, k);
+    const col = I.color(item);
+    const dark = 'rgba(8,5,12,.85)';
+    const fill = (pts) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); g.fill(); };
+    const poly = (pts, c) => { g.fillStyle = c; fill(pts); };
+    const outline = (pts) => { g.strokeStyle = dark; g.lineWidth = 1.6; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); g.stroke(); };
+    const c = 16;
+
+    if (item.slot === 'weapon') {
+      const kk = item.kind;
+      if (kk === 'bow') {
+        g.strokeStyle = col; g.lineWidth = 2.4; g.beginPath(); g.arc(c + 4, c, 10, -1.25, 1.25); g.stroke();
+        g.strokeStyle = '#d8d2c4'; g.lineWidth = 1.2; g.beginPath();
+        g.moveTo(c + 7, c - 9.5); g.lineTo(c + 7, c + 9.5); g.stroke();
+        g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.moveTo(c - 4, c); g.lineTo(c + 11, c); g.stroke();
+      } else if (kk === 'staff') {
+        g.strokeStyle = '#6b4a2f'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(c - 8, c + 11); g.lineTo(c + 5, c - 5); g.stroke();
+        g.fillStyle = col; g.beginPath(); g.arc(c + 7, c - 8, 4, 0, 7); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(c + 6, c - 9, 1.4, 0, 7); g.fill();
+      } else if (kk === 'axe') {
+        g.strokeStyle = '#6b4a2f'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(c - 8, c + 11); g.lineTo(c + 4, c - 5); g.stroke();
+        poly([[c + 2, c - 10], [c + 11, c - 8], [c + 10, c + 1], [c + 3, c - 2]], col);
+        outline([[c + 2, c - 10], [c + 11, c - 8], [c + 10, c + 1], [c + 3, c - 2]]);
+      } else if (kk === 'dagger') {
+        poly([[c - 6, c + 9], [c + 1, c + 6], [c + 8, c - 8], [c + 3, c - 2]], col);
+        g.strokeStyle = '#c9962a'; g.lineWidth = 2; g.beginPath(); g.moveTo(c - 3, c + 4); g.lineTo(c + 1, c + 8); g.stroke();
+      } else if (kk === 'dual') {
+        for (const sgn of [-1, 1]) {
+          poly([[c + sgn * 2, c + 8], [c + sgn * 5, c + 4], [c + sgn * 10, c - 9], [c + sgn * 6, c - 4]], col);
+          g.strokeStyle = '#c9962a'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(c + sgn * 1, c + 4); g.lineTo(c + sgn * 6, c + 7); g.stroke();
+        }
+      } else {
+        poly([[c - 6, c + 9], [c - 3, c + 9], [c + 9, c - 9], [c + 6, c - 10]], col);
+        outline([[c - 6, c + 9], [c - 3, c + 9], [c + 9, c - 9], [c + 6, c - 10]]);
+        g.strokeStyle = '#c9962a'; g.lineWidth = 2; g.beginPath(); g.moveTo(c - 7, c + 3); g.lineTo(c - 1, c + 9); g.stroke();
+        g.fillStyle = '#6b4a2f'; g.fillRect(c - 9, c + 8, 4, 4);
+      }
+    } else if (item.slot === 'armour') {
+      poly([[c - 9, c - 8], [c - 4, c - 11], [c + 4, c - 11], [c + 9, c - 8], [c + 7, c + 10], [c - 7, c + 10]], col);
+      outline([[c - 9, c - 8], [c - 4, c - 11], [c + 4, c - 11], [c + 9, c - 8], [c + 7, c + 10], [c - 7, c + 10]]);
+      g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(c - 1, c - 10, 2, 20);
+    } else if (item.slot === 'helmet') {
+      g.fillStyle = col; g.beginPath(); g.arc(c, c + 1, 9, Math.PI, 0); g.fill();
+      g.fillRect(c - 9, c + 1, 18, 7);
+      g.strokeStyle = dark; g.lineWidth = 1.6; g.beginPath(); g.arc(c, c + 1, 9, Math.PI, 0); g.stroke(); g.strokeRect(c - 9, c + 1, 18, 7);
+      g.fillStyle = '#0e0812'; g.fillRect(c - 6, c - 1, 12, 3);
+      g.fillStyle = '#fff'; g.fillRect(c - 4, c, 3, 1);
+    } else if (item.slot === 'boots') {
+      poly([[c - 6, c - 10], [c - 1, c - 10], [c - 1, c + 3], [c + 9, c + 3], [c + 9, c + 9], [c - 6, c + 9]], col);
+      outline([[c - 6, c - 10], [c - 1, c - 10], [c - 1, c + 3], [c + 9, c + 3], [c + 9, c + 9], [c - 6, c + 9]]);
+      g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(c - 6, c + 7, 15, 2);
+    } else if (item.slot === 'gloves') {
+      poly([[c - 6, c + 9], [c - 6, c - 3], [c - 3, c - 3], [c - 3, c - 10], [c, c - 10], [c, c - 3], [c + 3, c - 3], [c + 3, c - 8], [c + 6, c - 8], [c + 6, c + 9]], col);
+      outline([[c - 6, c + 9], [c - 6, c - 3], [c - 3, c - 3], [c - 3, c - 10], [c, c - 10], [c, c - 3], [c + 3, c - 3], [c + 3, c - 8], [c + 6, c - 8], [c + 6, c + 9]]);
+    } else if (item.slot === 'ring') {
+      g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(c, c + 3, 7, 0, 7); g.stroke();
+      poly([[c, c - 11], [c + 4, c - 6], [c, c - 2], [c - 4, c - 6]], col);
+      outline([[c, c - 11], [c + 4, c - 6], [c, c - 2], [c - 4, c - 6]]);
+      g.fillStyle = '#fff'; g.fillRect(c - 1, c - 8, 2, 2);
+    } else {
+      g.strokeStyle = '#c9962a'; g.lineWidth = 1.6; g.beginPath(); g.arc(c, c - 2, 9, 0.3, Math.PI - 0.3); g.stroke();
+      poly([[c, c + 10], [c + 5, c + 3], [c, c - 1], [c - 5, c + 3]], col);
+      outline([[c, c + 10], [c + 5, c + 3], [c, c - 1], [c - 5, c + 3]]);
+      g.fillStyle = '#fff'; g.fillRect(c - 1, c + 1, 2, 3);
+    }
+    g.restore();
+  };
+})();
+
+</script>
+<script>
 /* Shadow Realms — player character */
 (function () {
   const T = SR.TILE, G = SR.GRAVITY;
@@ -1438,8 +1687,63 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     this.gold = 0; this.gems = 0; this.potions = 3;
     this.invuln = 0; this.dead = false; this.deadT = 0;
     this.skillCd = 0; this.dodgeCd = 0;
+    this.baseAtk = c.atk; this.baseDef = c.def; this.baseCrit = c.crit; this.baseSpeed = c.speed;
+    this.inventory = [];
+    this.equipment = { weapon: null, armour: null, helmet: null, boots: null, gloves: null, ring: null, amulet: null };
+    this.maxInv = 36;
     this.anim = SR.Art.hero[this.classId];
   }
+
+  Player.prototype.equip = function (item) {
+    if (!item || !this.equipment.hasOwnProperty(item.slot)) return false;
+    const idx = this.inventory.indexOf(item);
+    const old = this.equipment[item.slot];
+    if (idx >= 0) this.inventory.splice(idx, 1);
+    this.equipment[item.slot] = item;
+    if (old) this.inventory.push(old);
+    this.recalc();
+    this.refreshFrames();
+    SR.Audio.play('click');
+    return true;
+  };
+
+  Player.prototype.unequip = function (slot) {
+    const it = this.equipment[slot];
+    if (!it) return false;
+    if (this.inventory.length >= this.maxInv) return false;
+    this.equipment[slot] = null;
+    this.inventory.push(it);
+    this.recalc(); this.refreshFrames();
+    return true;
+  };
+
+  Player.prototype.recalc = function () {
+    let atk = this.baseAtk, def = this.baseDef, crit = this.baseCrit, speed = this.baseSpeed, hp = 0;
+    for (const k in this.equipment) {
+      const it = this.equipment[k]; if (!it) continue;
+      atk += it.atk || 0; def += it.def || 0; crit += (it.crit || 0) / 100; speed *= (it.speed || 1); hp += it.hp || 0;
+    }
+    this.atk = Math.round(atk);
+    this.def = Math.round(def);
+    this.crit = crit;
+    this.speed = Math.round(speed);
+    const newMax = this.cls.hp + (this.level - 1) * 14 + hp;
+    const ratio = this.maxHp ? this.hp / this.maxHp : 1;
+    this.maxHp = newMax;
+    this.hp = Math.min(this.maxHp, Math.max(1, Math.round(newMax * ratio)));
+  };
+
+  Player.prototype.refreshFrames = function () {
+    const w = this.equipment.weapon;
+    const armour = this.equipment.armour;
+    this.anim = SR.Art.getHero(this.classId, w ? w.kind : this.cls.weapon, armour ? armour.rarity : null);
+  };
+
+  Player.prototype.addItem = function (item) {
+    if (this.inventory.length >= this.maxInv) return false;
+    this.inventory.push(item);
+    return true;
+  };
 
   Player.prototype.rect = function () { return { x: this.x - this.w / 2, y: this.y - this.h, w: this.w, h: this.h }; };
   Player.prototype.center = function () { return { x: this.x, y: this.y - this.h / 2 }; };
@@ -2153,12 +2457,158 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
 </script>
 <script>
+/* Shadow Realms — inventory & equipment screen */
+(function () {
+  const Inv = (SR.Inv = {});
+  let root = null, grid = null, slotsEl = null, detailEl = null, countEl = null;
+  let selected = null;
+
+  function el(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = txt;
+    return e;
+  }
+
+  Inv.build = function () {
+    if (root) return;
+    root = el('div', 'screen hidden'); root.id = 'inv-screen';
+    const panel = el('div', 'inv-panel');
+
+    const head = el('div', 'inv-head');
+    head.appendChild(el('span', 'inv-title', 'الحقيبة والمعدات'));
+    countEl = el('span', 'inv-count', '0/36');
+    head.appendChild(countEl);
+    const close = el('button', 'inv-close', '×');
+    close.addEventListener('click', () => Inv.close());
+    head.appendChild(close);
+    panel.appendChild(head);
+
+    const body = el('div', 'inv-body');
+    grid = el('div', 'inv-grid');
+    body.appendChild(grid);
+
+    const eqCol = el('div', 'inv-eqcol');
+    eqCol.appendChild(el('div', 'inv-sub', 'المعدات'));
+    slotsEl = el('div', 'equip-slots');
+    eqCol.appendChild(slotsEl);
+    body.appendChild(eqCol);
+
+    const detCol = el('div', 'inv-detcol');
+    detCol.appendChild(el('div', 'inv-sub', 'تفاصيل القطعة'));
+    detailEl = el('div', 'item-detail');
+    detailEl.appendChild(el('div', 'detail-hint', 'اختر قطعة من الحقيبة'));
+    detCol.appendChild(detailEl);
+    body.appendChild(detCol);
+    panel.appendChild(body);
+
+    root.appendChild(panel);
+    document.getElementById('stage').appendChild(root);
+
+    root.addEventListener('pointerdown', (e) => { if (e.target === root) Inv.close(); });
+  };
+
+  function iconCanvas(item, size) {
+    const c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    c.style.width = size + 'px'; c.style.height = size + 'px';
+    SR.Items.drawIcon(c.getContext('2d'), item, size);
+    return c;
+  }
+
+  function card(item, equipped) {
+    const d = el('button', 'inv-card' + (equipped ? ' equipped' : '') + (selected && selected.uid === item.uid ? ' sel' : ''));
+    d.style.borderColor = SR.Items.color(item);
+    d.style.boxShadow = '0 0 8px ' + SR.Items.color(item) + '55, inset 0 0 10px #000';
+    d.appendChild(iconCanvas(item, 34));
+    const lv = el('b', 'card-lv', item.level);
+    d.appendChild(lv);
+    d.addEventListener('click', () => { selected = item; render(); });
+    d.addEventListener('dblclick', () => { if (equipped) SR.Game.player.unequip(item.slot); else SR.Game.player.equip(item); selected = null; render(); });
+    return d;
+  }
+
+  function render() {
+    const p = SR.Game.player; if (!p) return;
+    grid.innerHTML = '';
+    countEl.textContent = p.inventory.length + '/' + p.maxInv;
+    for (const it of p.inventory) grid.appendChild(card(it, false));
+    for (let i = p.inventory.length; i < Math.min(p.maxInv, 24); i++) {
+      const empty = el('div', 'inv-card empty'); grid.appendChild(empty);
+    }
+
+    slotsEl.innerHTML = '';
+    for (const slot of SR.Items.SLOTS) {
+      const it = p.equipment[slot];
+      const row = el('div', 'equip-row');
+      row.appendChild(el('span', 'slot-name', SR.Items.SLOT_AR[slot]));
+      const cell = el('button', 'slot-cell' + (it ? '' : ' empty'));
+      if (it) {
+        cell.style.borderColor = SR.Items.color(it);
+        cell.appendChild(iconCanvas(it, 24));
+        cell.title = it.name;
+        cell.addEventListener('click', () => { selected = it; render(); });
+        cell.addEventListener('dblclick', () => { p.unequip(slot); selected = null; render(); });
+      } else {
+        cell.appendChild(el('span', 'slot-empty', '—'));
+      }
+      row.appendChild(cell);
+      const nm = el('span', 'slot-item', it ? it.name : 'فارغ');
+      if (it) nm.style.color = SR.Items.color(it);
+      row.appendChild(nm);
+      slotsEl.appendChild(row);
+    }
+
+    detailEl.innerHTML = '';
+    if (!selected) { detailEl.appendChild(el('div', 'detail-hint', 'اختر قطعة لعرض خصائصها')); return; }
+    const it = selected;
+    const equipped = p.equipment[it.slot] === it;
+    detailEl.appendChild(el('div', 'detail-name', it.name)).style.color = SR.Items.color(it);
+    const meta = el('div', 'detail-meta', SR.Items.rarityAr(it) + ' · ' + SR.Items.SLOT_AR[it.slot] + ' · مستوى ' + it.level);
+    meta.style.color = SR.Items.color(it);
+    detailEl.appendChild(meta);
+    const stats = el('div', 'detail-stats');
+    for (const line of SR.Items.statLine(it)) stats.appendChild(el('div', 'stat-line', line));
+    detailEl.appendChild(stats);
+    const btn = el('button', 'mbtn primary detail-btn', equipped ? 'خلع' : 'تجهيز');
+    btn.addEventListener('click', () => {
+      if (equipped) p.unequip(it.slot); else p.equip(it);
+      selected = null; render();
+    });
+    detailEl.appendChild(btn);
+    const sell = el('button', 'mbtn detail-btn', 'بيع (' + it.value + ' ذهب)');
+    sell.addEventListener('click', () => {
+      const idx = p.inventory.indexOf(it);
+      if (idx >= 0) { p.inventory.splice(idx, 1); p.gold += it.value; selected = null; SR.Audio.play('coin'); render(); }
+    });
+    if (!equipped) detailEl.appendChild(sell);
+  }
+
+  Inv.open = function () {
+    Inv.build();
+    selected = null;
+    root.classList.remove('hidden');
+    SR.Game.paused = true;
+    render();
+  };
+  Inv.close = function () {
+    if (!root) return;
+    root.classList.add('hidden');
+    SR.Game.paused = false;
+  };
+  Inv.isOpen = function () { return root && !root.classList.contains('hidden'); };
+  Inv.toggle = function () { if (Inv.isOpen()) Inv.close(); else Inv.open(); };
+  Inv.render = render;
+})();
+
+</script>
+<script>
 /* Shadow Realms — game orchestration */
 (function () {
   const V = SR.VIEW, T = SR.TILE;
   const Game = (SR.Game = {
     state: 'boot', player: null, enemies: [], coins: [], combat: null,
-    hitstop: 0, time: 0, classId: 'warrior', regionIndex: 0, demo: null
+    hitstop: 0, time: 0, classId: 'warrior', regionIndex: 0, demo: null, items: [], paused: false
   });
 
   /* ---------- title art ---------- */
@@ -2229,6 +2679,12 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       const s = Game.loadSave();
       Game.start(s.classId || 'warrior', s);
     });
+    const bag = document.getElementById('btn-bag');
+    if (bag) bag.addEventListener('click', () => { SR.Audio.unlock(); SR.Inv.toggle(); });
+    addEventListener('keydown', (e) => {
+      if (e.code === 'KeyI') { e.preventDefault(); if (Game.state === 'playing') SR.Inv.toggle(); }
+      if (e.code === 'Escape' && SR.Inv && SR.Inv.isOpen()) SR.Inv.close();
+    });
     document.getElementById('btn-settings').addEventListener('click', () => {
       SR.Audio.play('click');
       alert('الإعدادات الكاملة (الجودة، الصوت، أماكن الأزرار) في مرحلة القوائم.');
@@ -2253,11 +2709,22 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       p.maxHp = save.maxHp || p.maxHp; p.hp = p.maxHp; p.maxMp = save.maxMp || p.maxMp; p.mp = p.maxMp;
       p.atk = save.atk || p.atk; p.def = save.def || p.def;
       p.gold = save.gold || 0; p.gems = save.gems || 0; p.potions = save.potions === undefined ? 3 : save.potions;
+      if (save.inventory) p.inventory = save.inventory;
+      if (save.equipment) { p.equipment = save.equipment; }
+      p.recalc(); p.refreshFrames();
     }
     Game.player = p;
     Game.combat = new SR.Combat(Game);
     Game.coins = [];
+    Game.items = [];
+    Game.paused = false;
     Game.enemies = lvl.spawns.map((s) => new SR.Enemy(s.type, s.x, s.y, Math.max(1, p.level + (Math.random() < 0.25 ? 1 : 0)), s.elite));
+    if (!save) {
+      const starter = SR.Items.generate(1, 'weapon');
+      starter.rarity = 'common'; starter.name = 'سيف المبتدئ';
+      starter.level = 1; starter.atk = 6; starter.crit = 2; starter.speed = 1;
+      p.equip(starter);
+    }
     Game.hitstop = 0;
     SR.Engine.cam.snap(p.x - V.W / 2, p.y - V.H * 0.7);
     SR.UI.drawPortrait(Game.classId);
@@ -2299,6 +2766,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
   Game.update = function (dt) {
     Game.time += dt;
     if (Game.state !== 'playing') return;
+    if (Game.paused) { SR.Engine.updateFx(dt); return; }
     if (Game.demo) Game.demoTick(dt);
 
     if (Game.hitstop > 0) {
@@ -2322,6 +2790,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
     Game.combat.update(dt, Game);
     Game.updateCoins(dt);
+    Game.updateItems(dt);
     SR.Engine.updateFx(dt);
 
     // ambient motes / fireflies
@@ -2375,6 +2844,90 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     }
   };
 
+  Game.updateItems = function (dt) {
+    const p = Game.player;
+    for (let i = Game.items.length - 1; i >= 0; i--) {
+      const d = Game.items[i];
+      d.life -= dt; d.bob += dt * 3;
+      d.vy += 700 * dt;
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      if (SR.World.solidAtPx(d.x, d.y + 3) && d.vy > 0) { d.y -= 2; d.vy *= -0.35; d.vx *= 0.7; if (Math.abs(d.vy) < 40) d.vy = 0; }
+      const dx = p.x - d.x, dy = (p.y - 12) - d.y;
+      if (dx * dx + dy * dy < 700 && !p.dead) {
+        if (p.addItem(d.item)) {
+          SR.Engine.text(p.x, p.y - 40, d.item.name, SR.Items.color(d.item), 8);
+          SR.Audio.play('coin');
+          Game.items.splice(i, 1);
+          continue;
+        }
+      }
+      if (d.life <= 0) Game.items.splice(i, 1);
+    }
+  };
+
+  Game.drawItems = function (g, cx, cy) {
+    const p = Game.player;
+    // the single nearest drop in reach gets the name label, so labels never pile up
+    let nearId = null, bestD = 96 * 96;
+    if (p && !p.dead) {
+      for (const d of Game.items) {
+        const dx = p.x - d.x, dy = p.y - d.y;
+        const dd = dx * dx + dy * dy;
+        if (dd < bestD) { bestD = dd; nearId = d; }
+      }
+    }
+    for (const d of Game.items) {
+      const x = Math.round(d.x - cx), y = Math.round(d.y - cy + Math.sin(d.bob) * 1.5);
+      if (x < -60 || x > V.W + 60) continue;
+      const col = SR.Items.color(d.item);
+      const tier = SR.Items.TIER ? SR.Items.TIER[d.item.rarity] : 0;
+      const near = d === nearId;
+
+      // light beam for epic and above
+      if (tier >= 3) {
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        const bh = 26 + (tier - 3) * 8 + Math.sin(d.bob * 0.6) * 3;
+        const bg = g.createLinearGradient(0, y - bh, 0, y);
+        bg.addColorStop(0, col + '00'); bg.addColorStop(1, col + '3a');
+        g.fillStyle = bg;
+        g.fillRect(x - 5, y - bh, 10, bh);
+        g.restore();
+      }
+
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      const gr = g.createRadialGradient(x, y, 0, x, y, 13);
+      gr.addColorStop(0, col + (near ? '88' : '55')); gr.addColorStop(1, col + '00');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill();
+      g.restore();
+
+      // gem-shaped drop token
+      g.fillStyle = 'rgba(10,6,16,.9)';
+      g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 5, y - 1); g.lineTo(x, y + 6); g.lineTo(x - 5, y - 1); g.closePath(); g.fill();
+      g.strokeStyle = col; g.lineWidth = 1.2; g.stroke();
+      g.fillStyle = col;
+      g.beginPath(); g.moveTo(x, y - 3); g.lineTo(x + 2.4, y - 0.6); g.lineTo(x, y + 2.4); g.lineTo(x - 2.4, y - 0.6); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x - 1, y - 3.4, 1, 1);
+
+      if (near) {
+        g.font = 'bold 7px "Trebuchet MS",sans-serif'; g.textAlign = 'center';
+        const label = d.item.name.length > 18 ? d.item.name.slice(0, 17) + '…' : d.item.name;
+        const w = g.measureText(label).width;
+        let lx = Math.max(w / 2 + 3, Math.min(V.W - w / 2 - 3, x));
+        const ly = y - 14;
+        g.fillStyle = 'rgba(6,4,10,.78)';
+        g.fillRect(lx - w / 2 - 3, ly - 7, w + 6, 9);
+        g.strokeStyle = col + '77'; g.lineWidth = 0.7;
+        g.strokeRect(lx - w / 2 - 3, ly - 7, w + 6, 9);
+        g.fillStyle = col; g.fillText(label, lx, ly);
+        g.fillStyle = 'rgba(233,220,190,.75)'; g.font = '6px "Trebuchet MS",sans-serif';
+        g.fillText('التقط', lx, ly - 11);
+        g.textAlign = 'left';
+      }
+    }
+  };
+
   Game.onEnemyKilled = function (e, opts) {
     const p = Game.player;
     p.giveXp(e.t.xp);
@@ -2384,6 +2937,15 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
         x: e.x, y: e.y - e.h * 0.6, vx: (Math.random() - 0.5) * 90, vy: -120 - Math.random() * 80,
         val: Math.max(1, Math.round(e.t.gold / n)), life: 12
       });
+    }
+    const chance = e.elite ? 1 : 0.24;
+    if (Math.random() < chance) {
+      const it = SR.Items.generate(e.level + (e.elite ? 1 : 0), null, e.elite ? 2 : 0);
+      Game.items.push({
+        x: e.x, y: e.y - e.h * 0.5, vx: (Math.random() - 0.5) * 60, vy: -150 - Math.random() * 60,
+        item: it, life: 45, bob: Math.random() * 6
+      });
+      SR.Audio.play('coin');
     }
     Game.save();
   };
@@ -2399,7 +2961,8 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       localStorage.setItem(SR.SAVE_KEY, JSON.stringify({
         v: 1, classId: Game.classId, region: Game.regionIndex,
         level: p.level, xp: p.xp, xpNext: p.xpNext, maxHp: p.maxHp, maxMp: p.maxMp,
-        atk: p.atk, def: p.def, gold: p.gold, gems: p.gems, potions: p.potions
+        atk: p.atk, def: p.def, gold: p.gold, gems: p.gems, potions: p.potions,
+        inventory: p.inventory, equipment: p.equipment
       }));
     } catch (e) { }
   };
@@ -2422,6 +2985,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     SR.World.drawTiles(g, cx, cy);
     SR.World.drawTorches(g, cx, cy, Game.time);
 
+    Game.drawItems(g, cx, cy);
     // coins
     for (const c of Game.coins) {
       const x = Math.round(c.x - cx), y = Math.round(c.y - cy);
@@ -2502,4 +3066,4 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
 </script>
 </body>
- </html>
+  </html>
