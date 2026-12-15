@@ -1562,7 +1562,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       it.hp = Math.round((5 + level * 1.4) * power * 0.5);
     } else if (slot === 'boots') {
       it.def = Math.max(1, Math.round((1 + level * 0.35) * power * 0.6));
-      it.speed = Math.round((3 + mult * 2) * 10) / 10;
+      it.speed = Math.round((1 + 0.02 + mult * 0.012) * 100) / 100;
     } else if (slot === 'gloves') {
       it.def = Math.max(1, Math.round((1 + level * 0.4) * power * 0.6));
       it.crit = Math.round((1 + mult) * 10) / 10;
