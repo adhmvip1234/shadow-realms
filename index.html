@@ -140,6 +140,64 @@ html,body{margin:0;height:100%;background:#05040a;overflow:hidden;font-family:"S
 .detail-btn{margin-top:2px;padding:4px 8px;font-size:.9em}
 .detail-hint{color:#6b5c45;font-size:.85em}
 
+/* ---------- Character / skills ---------- */
+#btn-char{position:absolute;top:96px;right:8px;pointer-events:auto;width:34px;height:34px;border-radius:9px;
+  border:1px solid rgba(120,160,255,.55);background:linear-gradient(180deg,rgba(34,32,66,.92),rgba(12,10,26,.95));
+  color:#dfe7ef;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+#btn-char:active{transform:translateY(1px)}
+#pts-badge{position:absolute;top:-6px;left:-6px;min-width:15px;height:15px;border-radius:8px;background:#ffd76a;color:#2a1a00;
+  font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px;box-shadow:0 0 8px rgba(255,215,106,.7)}
+
+#skillbar{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);display:flex;gap:2.2%;pointer-events:none;z-index:3}
+.sbtn{pointer-events:auto;position:relative;width:calc((100vw - 62vh) / 7);min-width:34px;max-width:54px;aspect-ratio:1;border-radius:50%;
+  border:2px solid color-mix(in srgb, var(--sk, #7fd4ff) 70%, #000);
+  background:radial-gradient(circle at 38% 28%,color-mix(in srgb, var(--sk, #7fd4ff) 34%, #141020),rgba(10,7,18,.96));
+  color:#f6e9c9;display:flex;align-items:center;justify-content:center;padding:0;
+  box-shadow:0 3px 0 rgba(0,0,0,.5),inset 0 0 12px rgba(255,255,255,.08),0 0 10px color-mix(in srgb, var(--sk, #7fd4ff) 30%, transparent)}
+.sbtn:active{transform:scale(.93)}
+.sbtn .sico{width:58%;height:58%;display:block}
+.sbtn .sico svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.sbtn .snum{position:absolute;bottom:-2px;right:-2px;font-size:8px;background:#1b1226;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:0 3px;color:#cbb98f;line-height:11px}
+.sbtn .cd{position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(rgba(0,0,0,.76) 0turn,rgba(0,0,0,.76) var(--p,0turn),transparent 0);display:none}
+.sbtn.cooling .cd{display:block}
+.sbtn.locked{filter:grayscale(.85) brightness(.6)}
+.sbtn.locked::after{content:'🔒';position:absolute;font-size:11px}
+.sbtn.lvlock{opacity:.75}
+.sbtn.nomana{box-shadow:0 3px 0 rgba(0,0,0,.5),inset 0 0 12px rgba(255,60,60,.35)}
+
+#toast{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);background:rgba(10,7,18,.9);border:1px solid #6b4f24;
+  color:#f0d48a;font-size:11px;padding:5px 12px;border-radius:9px;pointer-events:none;z-index:9;box-shadow:0 4px 14px #000}
+
+#char-screen{background:rgba(6,4,10,.88)}
+.char-panel{width:94%;height:90%}
+.char-body{flex:1;display:flex;min-height:0}
+.char-stats{width:34%;flex:0 0 auto;padding:8px;display:flex;flex-direction:column;gap:3px;overflow-y:auto;border-inline-end:1px solid #3a2c1e}
+.stat-row{display:flex;align-items:center;justify-content:space-between;font-size:.78em;padding:2px 5px;border-radius:5px;background:rgba(22,15,32,.5)}
+.stat-row.big{background:rgba(60,44,20,.55);font-size:.95em}
+.stat-row.pts{background:rgba(60,50,14,.75);color:#ffe08a}
+.stat-row.dim{opacity:.72;font-size:.7em;background:transparent}
+.stat-k{color:#a99a7c}
+.stat-v{color:#f0d48a}
+.char-right{flex:1;display:flex;flex-direction:column;padding:8px;gap:5px;min-height:0;overflow-y:auto}
+.skill-tree{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sk-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 3px 4px;border-radius:9px;
+  border:1px solid #3a2c1e;background:radial-gradient(circle at 50% 25%,#221735,#0e0914);color:#d8cfbb;font-size:.72em}
+.sk-node.owned{border-color:#6b8fb4;box-shadow:0 0 8px rgba(127,212,255,.25)}
+.sk-node.canbuy{border-color:#ffd76a;box-shadow:0 0 10px rgba(255,215,106,.45)}
+.sk-node.locked{opacity:.55}
+.sk-node.sel{outline:2px solid #f0d48a;outline-offset:1px}
+.sk-ico{width:24px;height:24px;color:#9fd4ff}
+.sk-ico svg{width:100%;height:100%;fill:currentColor}
+.sk-name{font-weight:700;text-align:center;line-height:1.15}
+.pips{display:flex;gap:2px}
+.pip{width:5px;height:5px;border-radius:2px;background:#332a3f;display:block}
+.pip.on{background:#ffd76a;box-shadow:0 0 4px rgba(255,215,106,.8)}
+.sk-plus{position:absolute;top:2px;right:4px;color:#ffd76a;font-weight:800;font-size:12px}
+.sk-lock{position:absolute;top:2px;left:4px;font-size:8px;color:#8d7b5c}
+.skill-detail{margin-top:2px;border-top:1px solid #3a2c1e;padding-top:5px;display:flex;flex-direction:column;gap:3px;font-size:.8em}
+.detail-desc{color:#c8c0b0;line-height:1.35}
+.stat-line.warn{color:#ff9a6a}
+
 </style>
 </head>
 <body>
@@ -163,6 +221,7 @@ html,body{margin:0;height:100%;background:#05040a;overflow:hidden;font-family:"S
         <div class="coin gem"><b id="hud-gem">0</b></div>
       </div>
       <button id="btn-bag" aria-label="inventory">🎒</button>
+      <button id="btn-char" aria-label="character">👤<b id="pts-badge" class="hidden">1</b></button>
       <div id="zone-name">الغابة المظلمة</div>
       <div id="combo" class="hidden"><b id="combo-n">0</b><span>COMBO</span></div>
     </div>
@@ -178,10 +237,6 @@ html,body{margin:0;height:100%;background:#05040a;overflow:hidden;font-family:"S
           <svg viewBox="0 0 24 24"><path d="M10 2h4v3l3 5v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l3-5z"/><path class="fill" d="M9 14h6v5H9z"/></svg>
           <b id="pot-count">3</b>
         </button>
-        <button class="tbtn act skill" id="btn-skill" aria-label="skill">
-          <svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.2L20 10l-5 3.4L16.5 21 12 17l-4.5 4 1.5-7.6L4 10l5.8-1.8z"/></svg>
-          <i class="cd"></i>
-        </button>
         <button class="tbtn act dodge" id="btn-dodge" aria-label="dodge">
           <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3 6.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 6v6h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
           <i class="cd"></i>
@@ -194,6 +249,13 @@ html,body{margin:0;height:100%;background:#05040a;overflow:hidden;font-family:"S
         </button>
       </div>
     </div>
+
+    <div id="skillbar" class="hidden">
+      <button class="sbtn" id="skill-1" aria-label="skill 1"><span class="sico"></span><b class="snum">1</b><i class="cd"></i></button>
+      <button class="sbtn" id="skill-2" aria-label="skill 2"><span class="sico"></span><b class="snum">2</b><i class="cd"></i></button>
+      <button class="sbtn" id="skill-3" aria-label="skill 3"><span class="sico"></span><b class="snum">3</b><i class="cd"></i></button>
+    </div>
+    <div id="toast" class="hidden"></div>
 
     <!-- Start screen -->
     <div id="screen-title" class="screen">
@@ -1075,23 +1137,26 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       t.y += t.vy * dt; t.vy += 46 * dt; t.x += t.vx * dt;
     }
   };
-  E.drawParticles = function (g) {
+  E.drawParticles = function (g, cx, cy) {
+    const ox = cx || 0, oy = cy || 0;
     for (const p of parts) {
       g.globalAlpha = Math.max(0, Math.min(1, p.life / p.max * 1.6));
       g.fillStyle = p.col;
       const s = Math.max(1, p.size * (p.life / p.max + 0.3));
-      g.fillRect(Math.round(p.x - s / 2), Math.round(p.y - s / 2), Math.round(s), Math.round(s));
+      g.fillRect(Math.round(p.x - ox - s / 2), Math.round(p.y - oy - s / 2), Math.round(s), Math.round(s));
     }
     g.globalAlpha = 1;
   };
-  E.drawTexts = function (g) {
+  E.drawTexts = function (g, cx, cy) {
+    const ox = cx || 0, oy = cy || 0;
     g.textAlign = 'center';
     for (const t of texts) {
       g.globalAlpha = Math.max(0, Math.min(1, t.life * 1.8));
       const s = t.crit ? t.size * 1.5 : t.size;
       g.font = 'bold ' + Math.round(s) + 'px "Trebuchet MS",sans-serif';
-      g.fillStyle = '#000'; g.fillText(t.str, Math.round(t.x) + 1, Math.round(t.y) + 1);
-      g.fillStyle = t.col; g.fillText(t.str, Math.round(t.x), Math.round(t.y));
+      const tx = Math.round(t.x - ox), ty = Math.round(t.y - oy);
+      g.fillStyle = '#000'; g.fillText(t.str, tx + 1, ty + 1);
+      g.fillStyle = t.col; g.fillText(t.str, tx, ty);
     }
     g.globalAlpha = 1; g.textAlign = 'left';
   };
@@ -1666,6 +1731,203 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
 </script>
 <script>
+/* Shadow Realms — skills, classes and progression */
+(function () {
+  const S = (SR.Skills = {});
+
+  /* passive nodes: 3 ranks each, bought with skill points */
+  S.PASSIVES = [
+    { id: 'might', ar: 'قوة', en: 'Might', max: 3, desc: '+8% هجوم لكل مستوى',
+      icon: 'M12 2l2.4 6.2L21 9.4l-5 4.2 1.6 6.4L12 16.6 6.4 20l1.6-6.4-5-4.2 6.6-1.2z' },
+    { id: 'vigor', ar: 'حيوية', en: 'Vigor', max: 3, desc: '+18 صحة قصوى لكل مستوى',
+      icon: 'M12 21s-7.5-4.9-7.5-10.4A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.5 3.2C19.5 16.1 12 21 12 21z' },
+    { id: 'focus', ar: 'تركيز', en: 'Focus', max: 3, desc: '+2.5% فرصة الضربة الحرجة لكل مستوى',
+      icon: 'M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21M12 7.5A4.5 4.5 0 1 0 12 16.5 4.5 4.5 0 0 0 12 7.5z' }
+  ];
+
+  /* active skills per class */
+  S.DEFS = {
+    warrior: [
+      { id: 'slash', ar: 'حد السيف', en: 'Power Slash', kind: 'arc', mp: 8, cd: 2.2, lvl: 1, dmg: 1.8,
+        range: 38, color: '#7fd4ff', icon: 'M20 3l1 1-9 9 2 2-2 2-3-3-4 4-2-2 4-4-3-3 2-2 2 2 9-9z',
+        desc: 'ضربة أفقية واسعة تضرب كل عدو أمامك' },
+      { id: 'whirl', ar: 'عاصفة النصال', en: 'Blade Storm', kind: 'aoe', mp: 16, cd: 4.6, lvl: 3, dmg: 1.5,
+        radius: 46, color: '#ffd76a', icon: 'M12 2a10 10 0 1 0 10 10h-2.6A7.4 7.4 0 1 1 12 4.6z',
+        desc: 'دوران كامل يضرب كل الأعداء حولك' },
+      { id: 'warcry', ar: 'صرخة الحرب', en: 'War Cry', kind: 'buff', mp: 18, cd: 9, lvl: 6, dmg: 0,
+        color: '#ff8a4a', icon: 'M4 10v4h3l4 3V7L7 10zM15 8a5 5 0 0 1 0 8',
+        desc: '+40% هجوم وعلاج 20% لمدة 6 ثوان' }
+    ],
+    mage: [
+      { id: 'fireball', ar: 'كرة نارية', en: 'Fireball', kind: 'proj', mp: 10, cd: 1.5, lvl: 1, dmg: 2.0,
+        speed: 190, color: '#ff8a3a', icon: 'M12 2c3 4 6 6.5 6 10a6 6 0 1 1-12 0c0-3.5 3-6 6-10z',
+        desc: 'كرة نار تنفجر عند أول عدو تصيبه' },
+      { id: 'lightning', ar: 'صاعقة', en: 'Lightning', kind: 'aoe', mp: 18, cd: 4.2, lvl: 3, dmg: 2.4,
+        radius: 52, color: '#9fd4ff', icon: 'M13 2L5 13h5l-1 9 8-11h-5z',
+        desc: 'صاعقة تضرب كل من حولك في لحظة' },
+      { id: 'frost', ar: 'تجميد', en: 'Frost Nova', kind: 'aoe', mp: 16, cd: 7, lvl: 6, dmg: 1.2,
+        radius: 60, slow: 3.2, color: '#8fe6ff', icon: 'M12 2v20M4 7l16 10M20 7L4 17',
+        desc: 'موجة صقيع تضرب وتُبطئ الأعداء 3 ثوان' }
+    ],
+    archer: [
+      { id: 'pierce', ar: 'سهم مثقوب', en: 'Piercing Shot', kind: 'proj', mp: 8, cd: 1.4, lvl: 1, dmg: 2.2,
+        speed: 240, pierce: 3, color: '#a8ff9a', icon: 'M4 20l7-7M11 13l7-7 2 2-7 7zM4 20l1-4 3 3z',
+        desc: 'سهم يخترق حتى 3 أعداء' },
+      { id: 'rain', ar: 'وابل السهام', en: 'Arrow Rain', kind: 'rain', mp: 16, cd: 5, lvl: 3, dmg: 1.4,
+        radius: 46, dist: 64, color: '#c8ff9a', icon: 'M6 3v10M12 2v11M18 3v10M3 17h18l-3 4H6z',
+        desc: 'أمطار سهام على منطقة أمامك' },
+      { id: 'volley', ar: 'طلقة مزدوجة', en: 'Twin Volley', kind: 'multi', mp: 12, cd: 3.2, lvl: 6, dmg: 1.5,
+        speed: 220, color: '#ffe08a', icon: 'M3 12h7M3 6h7M14 12l6-6M14 12l6 6',
+        desc: 'ثلاث سهام في شكل مروحة' }
+    ],
+    assassin: [
+      { id: 'shadowdash', ar: 'اندفاع الظل', en: 'Shadow Dash', kind: 'dash', mp: 8, cd: 1.8, lvl: 1, dmg: 1.6,
+        radius: 34, color: '#b46bff', icon: 'M4 12h11M11 6l6 6-6 6M18 4v16',
+        desc: 'اندفاع سريع يضرب كل من يمر به' },
+      { id: 'fan', ar: 'سكاكين الظل', en: 'Shadow Fan', kind: 'multi', mp: 12, cd: 3, lvl: 3, dmg: 1.3,
+        speed: 210, color: '#ff7ad9', icon: 'M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z',
+        desc: 'ثلاث سكاكين تنطلق في مروحة' },
+      { id: 'mark', ar: 'علامة الموت', en: 'Death Mark', kind: 'mark', mp: 14, cd: 10, lvl: 6, dmg: 2.6,
+        radius: 70, color: '#ff4d6d', icon: 'M12 2v6M12 16v6M2 12h6M16 12h6M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+        desc: 'يوسم الأعداء القريبين: ضرر مضاعف عليهم' }
+    ]
+  };
+
+  S.defs = function (classId) { return S.DEFS[classId] || S.DEFS.warrior; };
+  S.slotDef = function (p, i) { return S.defs(p.classId)[i]; };
+  S.rank = function (p, id) { return (p.skillRanks && p.skillRanks[id]) || 0; };
+  S.passiveRank = function (p, id) { return (p.passiveRanks && p.passiveRanks[id]) || 0; };
+
+  S.rankDmg = function (rank) { return 1 + (rank - 1) * 0.18; };
+  S.rankCd = function (rank) { return 1 - (rank - 1) * 0.05; };
+
+  S.spent = function (p) {
+    let n = 0;
+    for (const k in p.skillRanks) n += Math.max(0, p.skillRanks[k] - (k === S.defs(p.classId)[0].id ? 1 : 0));
+    for (const k in p.passiveRanks) n += p.passiveRanks[k] || 0;
+    return n;
+  };
+  S.available = function (p) { return Math.max(0, (p.skillPoints || 0)); };
+
+  S.canRank = function (p, kind, id) {
+    if (S.available(p) <= 0) return false;
+    if (kind === 'passive') {
+      const def = S.PASSIVES.find((x) => x.id === id);
+      return !!def && S.passiveRank(p, id) < def.max;
+    }
+    const def = S.defs(p.classId).find((x) => x.id === id);
+    if (!def) return false;
+    const r = S.rank(p, id);
+    if (r === 0) return p.level >= def.lvl;
+    return r < 3 && p.level >= def.lvl;
+  };
+
+  S.rankUp = function (p, kind, id) {
+    if (!S.canRank(p, kind, id)) return false;
+    p.skillPoints -= 1;
+    if (kind === 'passive') p.passiveRanks[id] = S.passiveRank(p, id) + 1;
+    else p.skillRanks[id] = S.rank(p, id) + 1;
+    p.recalc();
+    if (p.refreshFrames) p.refreshFrames();
+    if (SR.UI && SR.UI.syncSkills) SR.UI.syncSkills(p);
+    SR.Audio.play('levelup');
+    return true;
+  };
+
+  S.passiveBonus = function (p) {
+    const b = { atkPct: 0, hp: 0, crit: 0 };
+    b.atkPct += 0.08 * S.passiveRank(p, 'might');
+    b.hp += 18 * S.passiveRank(p, 'vigor');
+    b.crit += 0.025 * S.passiveRank(p, 'focus');
+    return b;
+  };
+
+  /* ---------- casting ---------- */
+  S.cast = function (p, game, slot) {
+    const def = S.slotDef(p, slot);
+    if (!def) return false;
+    const rank = S.rank(p, def.id);
+    if (rank <= 0) { SR.UI.toast('المهارة مقفولة — افتحها من شاشة الشخصية'); return false; }
+    if ((p.skillCds[slot] || 0) > 0) return false;
+    if (p.mp < def.mp) { SR.UI.toast('طاقة غير كافية'); return false; }
+    p.mp -= def.mp;
+    p.skillCds[slot] = def.cd * S.rankCd(rank);
+    p.setState('skill');
+    p.skillFlash = { t: 0.3, color: def.color, slot: slot };
+    SR.Engine.text(p.x, p.y - 54, def.ar, def.color, 10, true);
+    SR.Audio.play('skill');
+    const dmg = p.atk * def.dmg * S.rankDmg(rank);
+    const C = game.combat;
+
+    if (def.kind === 'arc') {
+      C.melee(p, { range: def.range, h: 34, dmg: dmg, knock: 170, color: def.color, magic: true, life: 0.2, shake: 2 });
+      SR.Engine.burst(p.x + p.facing * 22, p.y - 16, { n: 18, col: [def.color, '#fff'], spd: 120, life: 0.45, grav: 0 });
+    } else if (def.kind === 'aoe') {
+      C.circle(p.x, p.y - 14, def.radius, { dmg: dmg, color: def.color, knock: 150, slow: def.slow });
+      SR.Engine.burst(p.x, p.y - 14, { n: 30, col: [def.color, '#fff'], spd: 150, life: 0.6, grav: -20 });
+      SR.Engine.cam.shake(3, 0.2);
+    } else if (def.kind === 'proj') {
+      C.playerProjectile(p, { dmg: dmg, speed: def.speed, color: def.color, pierce: def.pierce || 0 });
+    } else if (def.kind === 'multi') {
+      for (const ang of [-0.24, 0, 0.24]) {
+        C.playerProjectile(p, { dmg: dmg, speed: def.speed, color: def.color, ang: ang });
+      }
+    } else if (def.kind === 'dash') {
+      p.vx = p.facing * 430; p.invuln = Math.max(p.invuln, 0.36);
+      C.circle(p.x + p.facing * 26, p.y - 14, def.radius, { dmg: dmg, color: def.color, knock: 200 });
+      SR.Engine.burst(p.x, p.y - 16, { n: 20, col: [def.color, '#fff'], spd: 130, life: 0.4, grav: 0 });
+    } else if (def.kind === 'rain') {
+      const tx = p.x + p.facing * def.dist;
+      C.circle(tx, p.y - 16, def.radius, { dmg: dmg, color: def.color, knock: 90, delay: 0.18 });
+      for (let i = 0; i < 14; i++) {
+        const rx = tx + (Math.random() - 0.5) * def.radius * 1.6;
+        SR.Engine.burst(rx, p.y - 90, { n: 1, col: [def.color, '#fff'], spd: 240, life: 0.5, grav: 400 });
+      }
+    } else if (def.kind === 'mark') {
+      let n = 0;
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        if (Math.abs(e.x - p.x) < def.radius) { e.marked = 4; n++; }
+      }
+      C.circle(p.x, p.y - 14, def.radius, { dmg: dmg * 0.5, color: def.color, knock: 60 });
+      SR.Engine.text(p.x, p.y - 42, n ? 'وُسم ' + n : 'لا هدف', def.color, 9);
+    } else if (def.kind === 'buff') {
+      p.buffs.push({ id: def.id, t: 6, atkPct: 0.4 });
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.2));
+      p.recalc();
+      SR.Engine.text(p.x, p.y - 42, 'قوة!', def.color, 10, true);
+      SR.Engine.burst(p.x, p.y - 16, { n: 24, col: [def.color, '#ffe08a', '#fff'], spd: 110, life: 0.8, grav: -50 });
+    }
+    return true;
+  };
+
+  S.tick = function (p, dt) {
+    if (!p.skillCds) p.skillCds = [0, 0, 0];
+    for (let i = 0; i < p.skillCds.length; i++) if (p.skillCds[i] > 0) p.skillCds[i] = Math.max(0, p.skillCds[i] - dt);
+    if (p.buffs && p.buffs.length) {
+      let changed = false;
+      for (let i = p.buffs.length - 1; i >= 0; i--) {
+        p.buffs[i].t -= dt;
+        if (p.buffs[i].t <= 0) { p.buffs.splice(i, 1); changed = true; }
+      }
+      if (changed) p.recalc();
+    }
+    if (p.skillFlash) { p.skillFlash.t -= dt; if (p.skillFlash.t <= 0) p.skillFlash = null; }
+  };
+
+  S.initPlayer = function (p) {
+    const first = S.defs(p.classId)[0];
+    p.skillRanks = {}; p.skillRanks[first.id] = 1;
+    p.passiveRanks = {};
+    p.skillPoints = 0;
+    p.skillCds = [0, 0, 0];
+    p.buffs = [];
+    p.skillFlash = null;
+  };
+})();
+
+</script>
+<script>
 /* Shadow Realms — player character */
 (function () {
   const T = SR.TILE, G = SR.GRAVITY;
@@ -1687,6 +1949,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     this.gold = 0; this.gems = 0; this.potions = 3;
     this.invuln = 0; this.dead = false; this.deadT = 0;
     this.skillCd = 0; this.dodgeCd = 0;
+    if (SR.Skills) SR.Skills.initPlayer(this);
     this.baseAtk = c.atk; this.baseDef = c.def; this.baseCrit = c.crit; this.baseSpeed = c.speed;
     this.inventory = [];
     this.equipment = { weapon: null, armour: null, helmet: null, boots: null, gloves: null, ring: null, amulet: null };
@@ -1723,6 +1986,13 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       const it = this.equipment[k]; if (!it) continue;
       atk += it.atk || 0; def += it.def || 0; crit += (it.crit || 0) / 100; speed *= (it.speed || 1); hp += it.hp || 0;
     }
+    if (SR.Skills) {
+      const pb = SR.Skills.passiveBonus(this);
+      atk *= (1 + pb.atkPct); crit += pb.crit; hp += pb.hp;
+    }
+    let buffAtk = 0;
+    if (this.buffs) for (const b of this.buffs) if (b.t > 0) buffAtk += (b.atkPct || 0);
+    atk *= (1 + buffAtk);
     this.atk = Math.round(atk);
     this.def = Math.round(def);
     this.crit = crit;
@@ -1760,8 +2030,12 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       this.xpNext = Math.round(this.xpNext * 1.32 + 20);
       this.maxHp += 14; this.hp = this.maxHp; this.maxMp += 4; this.mp = this.maxMp;
       this.atk += 2; this.def += 1;
+      this.baseAtk += 2; this.baseDef += 1;
+      this.skillPoints = (this.skillPoints || 0) + 1;
       SR.Audio.play('levelup');
       SR.Engine.text(this.x, this.y - 40, 'LEVEL UP!', '#ffe08a', 11, true);
+      SR.Engine.text(this.x, this.y - 56, '+1 نقطة مهارة', '#7fd4ff', 8);
+      if (SR.UI && SR.UI.toast) SR.UI.toast('مستوى ' + this.level + ' — حصلت على نقطة مهارة');
       SR.Engine.burst(this.x, this.y - 20, { n: 26, col: ['#ffe08a', '#ffb347', '#fff'], spd: 90, life: 0.9, grav: -40 });
     }
   };
@@ -1783,13 +2057,10 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       SR.Audio.play('coin');
     }
 
-    // skill (stage 4 expands; stage 1 = power slash)
-    if (SR.Engine.pressed('skill') && this.skillCd <= 0 && this.mp >= 8) {
-      this.mp -= 8; this.skillCd = 2.4;
-      this.setState('skill');
-      SR.Audio.play('skill');
-      game.combat.melee(this, { range: 34, h: 30, dmg: this.atk * 1.7, knock: 150, color: '#7fd4ff', magic: true, life: 0.18 });
-      SR.Engine.burst(this.x + this.facing * 20, this.y - 16, { n: 16, col: ['#7fd4ff', '#c9b3ff', '#fff'], spd: 110, life: 0.4, grav: 0 });
+    // skills: slot 1 via the old skill input, slots 2/3 via their buttons
+    if (SR.Skills) {
+      SR.Skills.tick(this, dt);
+      if (SR.Engine.pressed('skill')) SR.Skills.cast(this, game, 0);
     }
 
     const attacking = this.state.indexOf('attack') === 0 || this.state === 'skill';
@@ -2033,6 +2304,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     this.attackDone = false;
     this.baseY = y;
     this.bobT = Math.random() * 6;
+    this.slowT = 0; this.slowMul = 1; this.marked = 0;
   }
 
   Enemy.prototype.rect = function () { return { x: this.x - this.w / 2, y: this.y - this.h, w: this.w, h: this.h }; };
@@ -2051,6 +2323,8 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     const dist = Math.abs(dx);
     if (this.atkCd > 0) this.atkCd -= dt;
     if (this.hurtT > 0) this.hurtT -= dt;
+    if (this.marked > 0) this.marked -= dt;
+    if (this.slowT > 0) { this.slowT -= dt; if (this.slowT <= 0) this.slowMul = 1; }
 
     if (this.state === 'hurt') {
       if (this.stateT > 0.22) this.setState('idle');
@@ -2075,7 +2349,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
         this.bobT += dt * 3;
         const targetY = p.y - 26 + Math.sin(this.bobT) * 4;
         this.y += Math.sign(targetY - this.y) * Math.min(Math.abs(targetY - this.y), 42 * dt);
-        if (Math.abs(adx) > this.t.reach * 0.8) { this.setState('walk'); this.vx = this.facing * this.speed; }
+        if (Math.abs(adx) > this.t.reach * 0.8) { this.setState('walk'); this.vx = this.facing * this.speed * (this.slowMul || 1); }
         else {
           this.vx *= Math.pow(0.05, dt);
           if (this.atkCd <= 0) this.setState('attack');
@@ -2094,7 +2368,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
         else if (!this.t.ranged) this.vx = this.facing * 40;
       } else if (dist > this.t.reach * 0.8) {
         this.setState('walk');
-        this.vx = this.facing * this.speed;
+        this.vx = this.facing * this.speed * (this.slowMul || 1);
       } else {
         this.setState('idle');
         this.vx *= Math.pow(0.01, dt);
@@ -2253,6 +2527,28 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     }
   };
 
+  Combat.prototype.circle = function (x, y, radius, opts) {
+    this.hits.push({
+      team: 'player', circle: { x: x, y: y, r: radius },
+      rect: { x: x - radius, y: y - radius, w: radius * 2, h: radius * 2 },
+      dmg: opts.dmg, knock: opts.knock || 120, dir: 1, life: (opts.delay || 0) + (opts.life || 0.14),
+      delay: opts.delay || 0, hitSet: [], magic: true, color: opts.color || '#fff', slow: opts.slow || 0
+    });
+    this.rings = this.rings || [];
+    this.rings.push({ x: x, y: y, r: radius, life: (opts.delay || 0) + 0.34, max: (opts.delay || 0) + 0.34, delay: opts.delay || 0, color: opts.color || '#fff' });
+  };
+
+  Combat.prototype.playerProjectile = function (src, opts) {
+    const ang = opts.ang || 0;
+    const spd = opts.speed || 200;
+    this.projs.push({
+      x: src.x + (src.facing || 1) * 10, y: src.y - src.h * 0.55,
+      vx: (src.facing || 1) * Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      dmg: opts.dmg, team: 'player', color: opts.color || '#fff',
+      life: 1.6, r: 4.5, trail: 0, pierce: opts.pierce || 0, hitSet: []
+    });
+  };
+
   Combat.prototype.enemyMelee = function (enemy) {
     const dir = enemy.facing || -1, range = enemy.t.reach + 8;
     this.hits.push({
@@ -2276,13 +2572,20 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     const p = game.player;
     for (let i = this.hits.length - 1; i >= 0; i--) {
       const hit = this.hits[i];
+      if (hit.delay > 0) { hit.delay -= dt; continue; }
       hit.life -= dt;
       if (hit.team === 'player') {
         for (const e of game.enemies) {
           if (e.dead || hit.hitSet.indexOf(e) >= 0) continue;
-          if (overlap(hit.rect, e.rect())) {
+          let inRange = false;
+          if (hit.circle) {
+            const dx = e.x - hit.circle.x, dy = (e.y - e.h * 0.4) - hit.circle.y;
+            inRange = dx * dx + dy * dy <= (hit.circle.r + e.w * 0.5) * (hit.circle.r + e.w * 0.5);
+          } else inRange = overlap(hit.rect, e.rect());
+          if (inRange) {
             hit.hitSet.push(e);
             this.applyDamage(e, hit, p);
+            if (hit.slow && e.slowT !== undefined) { e.slowT = hit.slow; e.slowMul = 0.45; }
           }
         }
       } else {
@@ -2299,6 +2602,15 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       if (this.slashes[i].life <= 0) this.slashes.splice(i, 1);
     }
 
+    if (this.rings) {
+      for (let i = this.rings.length - 1; i >= 0; i--) {
+        const rg = this.rings[i];
+        if (rg.delay > 0) { rg.delay -= dt; continue; }
+        rg.life -= dt;
+        if (rg.life <= 0) this.rings.splice(i, 1);
+      }
+    }
+
     for (let i = this.projs.length - 1; i >= 0; i--) {
       const pr = this.projs[i];
       pr.life -= dt; pr.x += pr.vx * dt; pr.y += pr.vy * dt;
@@ -2310,6 +2622,21 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       if (SR.World.solidAtPx(pr.x, pr.y)) {
         SR.Engine.burst(pr.x, pr.y, { n: 10, col: [pr.color, '#fff'], spd: 70, life: 0.3, grav: 0 });
         this.projs.splice(i, 1); continue;
+      }
+      if (pr.team === 'player') {
+        let hitOne = null;
+        for (const e of game.enemies) {
+          if (e.dead || (pr.hitSet && pr.hitSet.indexOf(e) >= 0)) continue;
+          const r = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
+          if (overlap(r, e.rect())) { hitOne = e; break; }
+        }
+        if (hitOne) {
+          pr.hitSet.push(hitOne);
+          this.applyDamage(hitOne, { dmg: pr.dmg, knock: 110, dir: pr.vx > 0 ? 1 : -1 }, p);
+          SR.Engine.burst(pr.x, pr.y, { n: 10, col: [pr.color, '#fff'], spd: 90, life: 0.3, grav: 0 });
+          if (pr.pierce > 0) { pr.pierce -= 1; }
+          else { this.projs.splice(i, 1); continue; }
+        }
       }
       if (pr.team === 'enemy' && !p.dead) {
         const r = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
@@ -2328,6 +2655,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     const isCrit = Math.random() < critChance;
     let dmg = hit.dmg * (0.9 + Math.random() * 0.2);
     if (isCrit) dmg *= 1.85;
+    if (target.marked > 0) dmg *= 1.5;
     dmg = Math.max(1, Math.round(dmg));
     target.hurt(dmg, { knock: hit.knock, dir: hit.dir });
 
@@ -2362,6 +2690,22 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       g.stroke();
       g.restore();
     }
+    if (this.rings) {
+      for (const rg of this.rings) {
+        if (rg.delay > 0) continue;
+        const t = 1 - rg.life / rg.max;
+        const x = Math.round(rg.x - camX), y = Math.round(rg.y - camY);
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = (1 - t) * 0.9;
+        g.strokeStyle = rg.color; g.lineWidth = 4 - t * 2.6;
+        g.beginPath(); g.arc(x, y, rg.r * (0.35 + t * 0.75), 0, 7); g.stroke();
+        g.globalAlpha = (1 - t) * 0.25;
+        g.lineWidth = 10;
+        g.beginPath(); g.arc(x, y, rg.r * (0.3 + t * 0.7), 0, 7); g.stroke();
+        g.restore();
+      }
+    }
     for (const pr of this.projs) {
       const x = Math.round(pr.x - camX), y = Math.round(pr.y - camY);
       g.globalCompositeOperation = 'lighter';
@@ -2393,13 +2737,58 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       zone: document.getElementById('zone-name'), combo: document.getElementById('combo'), comboN: document.getElementById('combo-n'),
       potion: document.getElementById('pot-count'),
       title: document.getElementById('screen-title'), loading: document.getElementById('loading'),
-      btnSkill: document.getElementById('btn-skill'), btnDodge: document.getElementById('btn-dodge')
+      btnDodge: document.getElementById('btn-dodge'),
+      btnChar: document.getElementById('btn-char'), badge: document.getElementById('pts-badge'),
+      skillbar: document.getElementById('skillbar'),
+      skillBtns: [document.getElementById('skill-1'), document.getElementById('skill-2'), document.getElementById('skill-3')],
+      toast: document.getElementById('toast')
     };
+    el.skillBtns.forEach((b, i) => {
+      if (!b) return;
+      b.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        SR.Audio.unlock();
+        const g = SR.Game;
+        if (g && g.player && g.state === 'playing') SR.Skills.cast(g.player, g, i);
+      });
+    });
   };
 
   UI.showGame = function (on) {
     el.hud.classList.toggle('hidden', !on);
     el.touch.classList.toggle('hidden', !on);
+    if (el.skillbar) el.skillbar.classList.toggle('hidden', !on);
+  };
+
+  UI.syncSkills = function (p) {
+    if (!p) return;
+    const defs = SR.Skills.defs(p.classId);
+    el.skillBtns.forEach((b, i) => {
+      if (!b) return;
+      const def = defs[i];
+      const ico = b.querySelector('.sico');
+      if (ico) ico.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + def.icon + '"/></svg>';
+      b.style.setProperty('--sk', def.color);
+      const rank = SR.Skills.rank(p, def.id);
+      b.classList.toggle('locked', rank <= 0);
+      b.classList.toggle('lvlock', p.level < def.lvl);
+      b.title = def.ar;
+    });
+  };
+
+  UI.hideSkillbar = function (on) {
+    if (!el.skillbar) return;
+    el.skillbar.classList.toggle('hidden', on);
+    if (on && el.toast) el.toast.classList.add('hidden');
+    if (!on && SR.Game && SR.Game.state === 'playing') el.skillbar.classList.remove('hidden');
+  };
+
+  UI.toast = function (msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.remove('hidden');
+    clearTimeout(UI._tt);
+    UI._tt = setTimeout(() => el.toast.classList.add('hidden'), 2200);
   };
   UI.showTitle = function (on) { el.title.classList.toggle('hidden', !on); };
   UI.showLoading = function (on, txt) {
@@ -2428,8 +2817,21 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       if (frac > 0) { btn.classList.add('cooling'); btn.style.setProperty('--p', frac.toFixed(2) + 'turn'); }
       else btn.classList.remove('cooling');
     };
-    setCd(el.btnSkill, Math.max(0, p.skillCd / 2.4));
+    const defs = SR.Skills.defs(p.classId);
+    el.skillBtns.forEach((b, i) => {
+      if (!b) return;
+      const def = defs[i], rank = Math.max(1, SR.Skills.rank(p, def.id));
+      const full = def.cd * SR.Skills.rankCd(rank);
+      const cd = (p.skillCds && p.skillCds[i]) || 0;
+      setCd(b, cd > 0 ? cd / full : 0);
+      b.classList.toggle('nomana', p.mp < def.mp);
+    });
     setCd(el.btnDodge, Math.max(0, p.dodgeCd / 0.65));
+    if (el.badge) {
+      const pts = SR.Skills.available(p);
+      el.badge.textContent = pts;
+      el.badge.classList.toggle('hidden', pts <= 0);
+    }
   };
 
   UI.zone = function (name) {
@@ -2589,16 +2991,162 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     selected = null;
     root.classList.remove('hidden');
     SR.Game.paused = true;
+    if (SR.UI.hideSkillbar) SR.UI.hideSkillbar(true);
     render();
   };
   Inv.close = function () {
     if (!root) return;
     root.classList.add('hidden');
     SR.Game.paused = false;
+    if (SR.UI.hideSkillbar) SR.UI.hideSkillbar(false);
   };
   Inv.isOpen = function () { return root && !root.classList.contains('hidden'); };
   Inv.toggle = function () { if (Inv.isOpen()) Inv.close(); else Inv.open(); };
   Inv.render = render;
+})();
+
+</script>
+<script>
+/* Shadow Realms — character sheet & skill tree */
+(function () {
+  const C = (SR.Char = {});
+  let root = null, statsEl = null, treeEl = null, headEl = null, selEl = null;
+  let sel = null;
+
+  function el(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = txt;
+    return e;
+  }
+
+  C.build = function () {
+    if (root) return;
+    root = el('div', 'screen hidden'); root.id = 'char-screen';
+    const panel = el('div', 'inv-panel char-panel');
+
+    const head = el('div', 'inv-head');
+    headEl = el('span', 'inv-title', 'الشخصية والمهارات');
+    head.appendChild(headEl);
+    const close = el('button', 'inv-close', '×');
+    close.addEventListener('click', () => C.close());
+    head.appendChild(close);
+    panel.appendChild(head);
+
+    const body = el('div', 'char-body');
+    statsEl = el('div', 'char-stats');
+    body.appendChild(statsEl);
+    const right = el('div', 'char-right');
+    right.appendChild(el('div', 'inv-sub', 'شجرة المهارات'));
+    treeEl = el('div', 'skill-tree');
+    right.appendChild(treeEl);
+    selEl = el('div', 'skill-detail');
+    right.appendChild(selEl);
+    body.appendChild(right);
+    panel.appendChild(body);
+
+    root.appendChild(panel);
+    document.getElementById('stage').appendChild(root);
+    root.addEventListener('pointerdown', (e) => { if (e.target === root) C.close(); });
+  };
+
+  function statRow(label, value, cls) {
+    const r = el('div', 'stat-row' + (cls ? ' ' + cls : ''));
+    r.appendChild(el('span', 'stat-k', label));
+    const v = el('b', 'stat-v', value);
+    v.setAttribute('dir', 'ltr');
+    r.appendChild(v);
+    return r;
+  }
+
+  function pips(rank, max) {
+    const w = el('span', 'pips');
+    for (let i = 0; i < max; i++) {
+      const p = el('i', 'pip' + (i < rank ? ' on' : ''));
+      w.appendChild(p);
+    }
+    return w;
+  }
+
+  function node(kind, def, rank, max, canBuy, locked, desc) {
+    const d = el('button', 'sk-node' + (rank > 0 ? ' owned' : '') + (locked ? ' locked' : '') + (canBuy ? ' canbuy' : '') + (sel && sel.id === def.id ? ' sel' : ''));
+    const ico = el('span', 'sk-ico');
+    ico.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + def.icon + '"/></svg>';
+    d.appendChild(ico);
+    d.appendChild(el('span', 'sk-name', def.ar));
+    d.appendChild(pips(rank, max));
+    if (canBuy) d.appendChild(el('span', 'sk-plus', '+'));
+    if (locked) d.appendChild(el('span', 'sk-lock', 'Lv.' + def.lvl));
+    d.addEventListener('click', () => { sel = { id: def.id, kind: kind, def: def, desc: desc }; render(); });
+    return d;
+  }
+
+  function render() {
+    const p = SR.Game.player; if (!p) return;
+    headEl.textContent = 'الشخصية والمهارات — ' + p.cls.ar;
+    statsEl.innerHTML = '';
+    statsEl.appendChild(statRow('المستوى', p.level, 'big'));
+    statsEl.appendChild(statRow('الخبرة', Math.floor(p.xp) + ' / ' + p.xpNext));
+    statsEl.appendChild(statRow('نقاط المهارات', SR.Skills.available(p), SR.Skills.available(p) > 0 ? 'pts' : ''));
+    statsEl.appendChild(statRow('الصحة', Math.ceil(p.hp) + ' / ' + p.maxHp));
+    statsEl.appendChild(statRow('الطاقة', Math.ceil(p.mp) + ' / ' + p.maxMp));
+    statsEl.appendChild(statRow('الهجوم', p.atk));
+    statsEl.appendChild(statRow('الدفاع', p.def));
+    statsEl.appendChild(statRow('الضربة الحرجة', Math.round(p.crit * 1000) / 10 + '%'));
+    statsEl.appendChild(statRow('سرعة الحركة', p.speed));
+    const pb = SR.Skills.passiveBonus(p);
+    statsEl.appendChild(statRow('مكافآت المهارات', '+' + Math.round(pb.atkPct * 100) + '% ATK · +' + pb.hp + ' HP', 'dim'));
+
+    treeEl.innerHTML = '';
+    SR.Skills.defs(p.classId).forEach((def) => {
+      const rank = SR.Skills.rank(p, def.id);
+      const locked = p.level < def.lvl;
+      treeEl.appendChild(node('active', def, rank, 3, SR.Skills.canRank(p, 'active', def.id), locked, def.desc));
+    });
+    SR.Skills.PASSIVES.forEach((def) => {
+      const rank = SR.Skills.passiveRank(p, def.id);
+      treeEl.appendChild(node('passive', def, rank, def.max, SR.Skills.canRank(p, 'passive', def.id), false, def.desc));
+    });
+
+    selEl.innerHTML = '';
+    if (!sel) { selEl.appendChild(el('div', 'detail-hint', 'اختر مهارة لعرض تفاصيلها وترقيتها')); return; }
+    const def = sel.def;
+    const rank = sel.kind === 'passive' ? SR.Skills.passiveRank(p, def.id) : SR.Skills.rank(p, def.id);
+    const max = sel.kind === 'passive' ? def.max : 3;
+    selEl.appendChild(el('div', 'detail-name', def.ar)).style.color = sel.kind === 'passive' ? '#c8b3ff' : '#7fd4ff';
+    selEl.appendChild(el('div', 'detail-meta', (sel.kind === 'passive' ? 'مهارة سلبية' : 'مهارة نشطة') + ' · المستوى ' + rank + '/' + max));
+    selEl.appendChild(el('div', 'detail-desc', def.desc));
+    if (sel.kind === 'active') {
+      const dmgTxt = def.dmg ? 'ضرر ' + Math.round(def.dmg * SR.Skills.rankDmg(Math.max(1, rank)) * 100) + '% من الهجوم' : 'بدون ضرر مباشر';
+      selEl.appendChild(el('div', 'stat-line', dmgTxt));
+      selEl.appendChild(el('div', 'stat-line', 'طاقة ' + def.mp + ' · انتظار ' + (Math.round(def.cd * SR.Skills.rankCd(Math.max(1, rank)) * 10) / 10) + 'ث'));
+      if (p.level < def.lvl) selEl.appendChild(el('div', 'stat-line warn', 'يفتح في المستوى ' + def.lvl));
+    }
+    const btn = el('button', 'mbtn primary detail-btn', rank >= max ? 'أقصى مستوى' : (SR.Skills.canRank(p, sel.kind, def.id) ? 'ترقية (نقطة واحدة)' : 'تحتاج نقطة مهارة'));
+    btn.disabled = !SR.Skills.canRank(p, sel.kind, def.id);
+    btn.addEventListener('click', () => {
+      if (SR.Skills.rankUp(p, sel.kind, def.id)) { SR.UI.syncSkills(p); render(); }
+    });
+    selEl.appendChild(btn);
+  }
+
+  C.open = function () {
+    C.build();
+    sel = null;
+    root.classList.remove('hidden');
+    SR.Game.paused = true;
+    if (SR.UI.hideSkillbar) SR.UI.hideSkillbar(true);
+    render();
+  };
+  C.close = function () {
+    if (!root) return;
+    root.classList.add('hidden');
+    SR.Game.paused = false;
+    if (SR.UI.hideSkillbar) SR.UI.hideSkillbar(false);
+  };
+  C.isOpen = function () { return root && !root.classList.contains('hidden'); };
+  C.toggle = function () { if (C.isOpen()) C.close(); else C.open(); };
+  C.render = render;
 })();
 
 </script>
@@ -2681,9 +3229,19 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     });
     const bag = document.getElementById('btn-bag');
     if (bag) bag.addEventListener('click', () => { SR.Audio.unlock(); SR.Inv.toggle(); });
+    const chr = document.getElementById('btn-char');
+    if (chr) chr.addEventListener('click', () => { SR.Audio.unlock(); SR.Char.toggle(); });
     addEventListener('keydown', (e) => {
       if (e.code === 'KeyI') { e.preventDefault(); if (Game.state === 'playing') SR.Inv.toggle(); }
-      if (e.code === 'Escape' && SR.Inv && SR.Inv.isOpen()) SR.Inv.close();
+      if (e.code === 'KeyC') { e.preventDefault(); if (Game.state === 'playing') SR.Char.toggle(); }
+      if (e.code === 'Escape') {
+        if (SR.Inv && SR.Inv.isOpen()) SR.Inv.close();
+        else if (SR.Char && SR.Char.isOpen()) SR.Char.close();
+      }
+      if (Game.state === 'playing' && Game.player) {
+        const m = { Digit1: 0, Digit2: 1, Digit3: 2 }[e.code];
+        if (m !== undefined) { e.preventDefault(); SR.Skills.cast(Game.player, Game, m); }
+      }
     });
     document.getElementById('btn-settings').addEventListener('click', () => {
       SR.Audio.play('click');
@@ -2711,9 +3269,15 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       p.gold = save.gold || 0; p.gems = save.gems || 0; p.potions = save.potions === undefined ? 3 : save.potions;
       if (save.inventory) p.inventory = save.inventory;
       if (save.equipment) { p.equipment = save.equipment; }
+      if (save.baseAtk) p.baseAtk = save.baseAtk;
+      if (save.baseDef) p.baseDef = save.baseDef;
+      if (save.skillRanks) p.skillRanks = save.skillRanks;
+      if (save.passiveRanks) p.passiveRanks = save.passiveRanks;
+      if (save.skillPoints) p.skillPoints = save.skillPoints;
       p.recalc(); p.refreshFrames();
     }
     Game.player = p;
+    if (SR.UI.syncSkills) SR.UI.syncSkills(p);
     Game.combat = new SR.Combat(Game);
     Game.coins = [];
     Game.items = [];
@@ -2961,8 +3525,10 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       localStorage.setItem(SR.SAVE_KEY, JSON.stringify({
         v: 1, classId: Game.classId, region: Game.regionIndex,
         level: p.level, xp: p.xp, xpNext: p.xpNext, maxHp: p.maxHp, maxMp: p.maxMp,
-        atk: p.atk, def: p.def, gold: p.gold, gems: p.gems, potions: p.potions,
-        inventory: p.inventory, equipment: p.equipment
+        atk: p.atk, def: p.def, baseAtk: p.baseAtk, baseDef: p.baseDef,
+        gold: p.gold, gems: p.gems, potions: p.potions,
+        inventory: p.inventory, equipment: p.equipment,
+        skillRanks: p.skillRanks, passiveRanks: p.passiveRanks, skillPoints: p.skillPoints
       }));
     } catch (e) { }
   };
@@ -3003,8 +3569,8 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
     Game.combat.draw(g, cx, cy);
     SR.Engine.light(Game.player.x, Game.player.y - 16, 54, '#ffd0a0', 0.22);
-    SR.Engine.drawParticles(g);
-    SR.Engine.drawTexts(g);
+    SR.Engine.drawParticles(g, cx, cy);
+    SR.Engine.drawTexts(g, cx, cy);
 
     // atmosphere
     SR.Engine.drawDarkness(g, 0.34, cx, cy);
