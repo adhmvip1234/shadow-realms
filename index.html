@@ -338,11 +338,39 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-
 .class-stats .chip{font-size:.56em;color:#cbb98f;background:rgba(255,210,140,.07);border:1px solid #33263f;border-radius:5px;padding:1px 3px}
 .class-skill{font-size:.58em;color:#7fa4b8;text-align:center;margin-top:3px}
 
+/* ---------- AI art: splash + title background ---------- */
+#splash{position:fixed;inset:0;z-index:90;background:#05030a;overflow:hidden;transition:opacity .55s ease}
+#splash.gone{opacity:0;pointer-events:none}
+.splash-art{position:absolute;inset:-2%;background:#0a0710 center 42%/cover no-repeat;animation:splashDrift 18s ease-in-out infinite alternate;will-change:transform}
+@keyframes splashDrift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.1) translate3d(0,-1.2%,0)}}
+.splash-scrim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(5,3,10,.18) 0%,rgba(5,3,10,.62) 62%,rgba(5,3,10,.94) 100%)}
+.splash-box{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center}
+.splash-bar{width:min(46vmin,220px);height:4px;border-radius:3px;background:rgba(255,214,140,.14);overflow:hidden;margin-top:6px}
+.splash-bar i{display:block;height:100%;width:36%;border-radius:3px;background:linear-gradient(90deg,#7a4a12,#ffc061,#fff0c0);animation:splashRun 1.15s ease-in-out infinite}
+@keyframes splashRun{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+.splash-tip{margin:2px 0 0;font-size:10px;letter-spacing:2px;color:#b9a375;text-shadow:0 2px 6px #000}
+#screen-title .title-art{position:absolute;inset:0;overflow:hidden}
+.title-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;animation:titleDrift 26s ease-in-out infinite alternate}
+@keyframes titleDrift{from{transform:scale(1.02)}to{transform:scale(1.09) translateY(-1.4%)}}
+#title-cv{display:none}
+#screen-title::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,rgba(4,2,8,.34) 0%,rgba(4,2,8,.72) 55%,rgba(4,2,8,.95) 100%)}
+.title-ui{z-index:3}
+
 </style>
 </head>
 <body>
 <div id="rotate-hint"><div>لفّ الموبايل بالعرض<br><span>Rotate to landscape</span></div></div>
 <div id="app">
+  <div id="splash">
+    <div class="splash-art"></div>
+    <div class="splash-scrim"></div>
+    <div class="splash-box">
+      <h1 class="logo">SHADOW<span>REALMS</span></h1>
+      <p class="logo-ar">عالم الظلال</p>
+      <div class="splash-bar"><i></i></div>
+      <p class="splash-tip">جارٍ فتح بوابة الظلال…</p>
+    </div>
+  </div>
   <div id="stage">
     <canvas id="game" width="640" height="360"></canvas>
 
@@ -403,7 +431,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-
 
     <!-- Start screen -->
     <div id="screen-title" class="screen">
-      <div class="title-art"><canvas id="title-cv" width="640" height="360"></canvas></div>
+      <div class="title-art"><img class="title-bg" id="title-bg" alt=""><canvas id="title-cv" width="640" height="360"></canvas></div>
       <div class="title-ui">
         <h1 class="logo">SHADOW<span>REALMS</span></h1>
         <p class="logo-ar">عالم الظلال</p>
@@ -424,6 +452,37 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-
 <script>
 window.__errs=[];
 window.onerror=function(m,src,l,c){window.__errs.push(m+' @'+(src||'').split('/').pop()+':'+l);var e=document.getElementById('errbox');if(e){e.style.display='block';e.textContent=window.__errs.join(' | ');}};
+</script>
+<script>
+/* AI art loader: images ship as base64 text (the host only accepts text files),
+   decoded here into blob URLs so the page stays a single small HTML file. */
+(function () {
+  var files = { menu: 'art/menu.b64', start: 'art/start.b64', icon: 'art/icon.b64' };
+  var types = { menu: 'image/jpeg', start: 'image/jpeg', icon: 'image/png' };
+  function load(key) {
+    return fetch(files[key], { cache: 'force-cache' })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { return URL.createObjectURL(new Blob([b64ToBytes(t)], { type: types[key] })); });
+  }
+  function b64ToBytes(t) {
+    t = t.replace(/\s+/g, '');
+    var bin = atob(t), n = bin.length, a = new Uint8Array(n);
+    for (var i = 0; i < n; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
+  window.SR_ART = {};
+  Object.keys(files).forEach(function (k) {
+    load(k).then(function (url) {
+      window.SR_ART[k] = url;
+      if (k === 'start') { var el = document.querySelector('.splash-art'); if (el) el.style.backgroundImage = 'url(' + url + ')'; }
+      if (k === 'menu') { var im = document.getElementById('title-bg'); if (im) im.src = url; }
+      if (k === 'icon') {
+        var l = document.createElement('link'); l.rel = 'icon'; l.href = url; document.head.appendChild(l);
+        var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = url; document.head.appendChild(a);
+      }
+    }).catch(function () {});
+  });
+})();
 </script>
 <script>
 /* Shadow Realms — config & shared data */
@@ -871,9 +930,12 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     out.platform = [];
     for (let v = 0; v < 2; v++) {
       const c = mk(T, T), g = g2(c);
-      R(g, 0, 0, T, 6, '#4a4458'); R(g, 0, 0, T, 2, '#6a6478'); R(g, 0, 6, T, 1, '#2a2636');
-      R(g, 0, 7, T, T - 7, '#241f30');
-      for (let i = 0; i < 8; i++) P(g, (i * 29 + v * 11) % T, 8 + ((i * 17) % 7), '#332c42');
+      // brighter than the background on purpose: these are the ledges you jump to
+      R(g, 0, 0, T, 6, '#6b6486'); R(g, 0, 0, T, 2, '#a49bc0'); R(g, 0, 6, T, 1, '#3a3350');
+      R(g, 0, 7, T, T - 7, '#2e2740');
+      R(g, 0, 0, T, 1, '#c9c2e0');
+      for (let i = 0; i < 8; i++) P(g, (i * 29 + v * 11) % T, 8 + ((i * 17) % 7), '#4a4162');
+      for (let i = 0; i < 3; i++) P(g, (i * 37 + v * 13) % T, 2 + (i % 2), '#d8d2ec');
       out.platform.push(c);
     }
     // grass tuft decoration
@@ -1391,11 +1453,18 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     }
     for (let v = 0; v < 2; v++) {
       const c = mk(T, T), g = g2(c);
-      const st0 = id === 'frozen' ? '#8fa9bb' : '#4a4458';
-      const st1 = id === 'frozen' ? '#dff0fa' : '#6a6478';
-      R(g, 0, 0, T, 6, st0); R(g, 0, 0, T, 2, st1); R(g, 0, 6, T, 1, s.deep);
-      R(g, 0, 7, T, T - 7, s.deep);
-      for (let i = 0; i < 8; i++) P(g, (i * 29 + v * 11) % T, 8 + ((i * 17) % 7), dirt[1]);
+      // stone ledges must read clearly against a dark sky: they are the
+      // platforms the player has to jump onto
+      const st0 = id === 'frozen' ? '#8fa9bb' : '#6b6486';
+      const st1 = id === 'frozen' ? '#dff0fa' : '#b3aac9';
+      const st2 = id === 'frozen' ? '#2c3a48' : '#2a2438';
+      R(g, 0, 0, T, T, st2);
+      R(g, 0, 0, T, 7, st0);
+      R(g, 0, 0, T, 2, st1);
+      R(g, 0, 0, T, 1, '#ece7ff');
+      R(g, 0, 7, T, 1, '#161122');
+      for (let i = 0; i < 8; i++) P(g, (i * 29 + v * 11) % T, 9 + ((i * 17) % 6), dirt[1]);
+      for (let i = 0; i < 3; i++) P(g, (i * 37 + v * 13) % T, 3 + (i % 2), st1);
       out.platform.push(c);
     }
     const tuft = mk(16, 16), tg = g2(tuft);
@@ -1907,14 +1976,19 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
         }
       }
       for (let i = 0; i < segLen; i++, x++) {
-        if (gap && i < gapLen) continue;
+        if (gap && i < gapLen) {
+          // pit floor three tiles down: deep enough to read as a pit, shallow
+          // enough to jump back out of
+          for (let y = newGround + 3; y < rows; y++) set(x, y, 1);
+          continue;
+        }
         for (let y = newGround; y < rows; y++) set(x, y, 1);
       }
       groundRow = newGround;
 
       if (r() < 0.4) {
         const pw = 3 + Math.floor(r() * 4), px = x - segLen + Math.floor(r() * 3);
-        const py = groundRow - (4 + Math.floor(r() * 3));
+        const py = groundRow - (3 + Math.floor(r() * 2));
         for (let i = 0; i < pw; i++) set(px + i, py, 2);
         if (r() < 0.5) decor.push({ type: 'chest', x: (px + 1) * T, y: py * T, v: 0 });
       }
@@ -2717,11 +2791,12 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       this.vx *= Math.pow(0.02, dt);
     }
 
-    // jump
-    if (SR.Engine.pressed('jump')) this.jumpBuf = 0.13;
+    // jump (buffered + coyote + variable height)
+    if (SR.Engine.pressed('jump')) this.jumpBuf = 0.18;
     if (this.jumpBuf > 0) this.jumpBuf -= dt;
     if (this.jumpBuf > 0 && (this.onGround || this.coyote > 0) && !locked) {
-      this.vy = -352; this.onGround = false; this.coyote = 0; this.jumpBuf = 0;
+      this.vy = -400; this.onGround = false; this.coyote = 0; this.jumpBuf = 0;
+      this.jumpRise = 0; this.heldJump = true;
       this.setState('jump'); SR.Audio.play('jump');
       SR.Engine.burst(this.x, this.y, { n: 6, col: ['#6a6478', '#4a4458'], spd: 40, life: 0.35, grav: 120 });
     }
@@ -2776,7 +2851,11 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
   };
 
   Player.prototype.applyPhysics = function (dt) {
-    this.vy += G * dt;
+    // Holding jump keeps rising: lighter gravity for the first 0.26s of the rise,
+    // so a tap clears ~5 tiles and a held jump clears ~7.
+    const hold = this.heldJump && SR.Engine.input.jump && this.vy < 0 && this.jumpRise < 0.2;
+    if (hold) this.jumpRise += dt; else if (this.vy >= 0) { this.jumpRise = 0; this.heldJump = false; }
+    this.vy += G * (hold ? 0.66 : 1) * dt;
     if (this.vy > 620) this.vy = 620;
     this.moveAxis(this.vx * dt, 0);
     this.moveAxis(0, this.vy * dt);
@@ -2807,7 +2886,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
         for (let tx = x0; tx <= x1; tx++) if (W.tileAt(tx, ty) > 0) {
           this.y = ty * T2 - 0.01; this.vy = 0;
           if (!this.onGround) { SR.Audio.play('land'); SR.Engine.burst(this.x, this.y, { n: 5, col: ['#6a6478'], spd: 30, life: 0.25, grav: 90 }); }
-          this.onGround = true; this.coyote = 0.09;
+          this.onGround = true; this.coyote = 0.14; this.jumpRise = 0; this.heldJump = false;
           break;
         }
         if (this.onGround && this.y < ty * T2 - 4) this.onGround = false;
@@ -2823,7 +2902,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     for (let tx = Math.floor(rr.x / T2); tx <= Math.floor((rr.x + rr.w - 1) / T2); tx++) {
       if (W.tileAt(tx, feetTy) > 0) { grounded = true; break; }
     }
-    if (grounded) { this.onGround = true; this.coyote = 0.09; }
+    if (grounded) { this.onGround = true; this.coyote = 0.14; this.jumpRise = 0; this.heldJump = false; }
     else { this.onGround = false; if (this.coyote > 0) this.coyote -= 1 / 60; }
   };
 
@@ -4787,6 +4866,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
   /* ---------- boot ---------- */
   Game.boot = function () {
+    const bootT0 = (window.performance && performance.now) ? performance.now() : 0;
     SR.UI.init();
     SR.Engine.init(document.getElementById('game'), document.getElementById('stage'));
     SR.UI.showLoading(true, 'جارٍ نسج عالم الظلال…');
@@ -4802,6 +4882,11 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       Game.debug = !!q.get('debug');
       if (q.get('demo')) setTimeout(() => Game.startDemo(q.get('demo')), 60);
       SR.Engine.start(Game.update, Game.render);
+      const el = document.getElementById('splash');
+      if (el) {
+        const wait = Math.max(0, 1250 - ((window.performance && performance.now ? performance.now() : 0) - bootT0));
+        setTimeout(() => { el.classList.add('gone'); setTimeout(() => el.remove(), 700); }, wait);
+      }
     }, 40);
   };
 
