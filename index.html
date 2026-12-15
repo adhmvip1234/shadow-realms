@@ -1543,7 +1543,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       baseName = pick(NAMES[slot]);
     }
     const name = baseName + ' ' + pick(PREFIX) + (rarity === 'common' ? '' : ' ' + pick(SUFFIX));
-    const lvScale = 1 + (level - 1) * 0.18;
+    const lvScale = 1 + (level - 1) * 0.11;
     const it = {
       uid: 'it' + (uid++), slot: slot, kind: kind, name: name, rarity: rarity, level: level,
       atk: 0, def: 0, hp: 0, crit: 0, speed: 0, value: 0
@@ -1551,27 +1551,27 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     const power = mult * lvScale;
     if (slot === 'weapon') {
       const w = I.WEAPON_BY_KIND[kind];
-      it.atk = Math.max(1, Math.round((5 + level * 1.6) * power * w.atk));
+      it.atk = Math.max(1, Math.round((4 + level * 1.1) * power * w.atk * 0.42));
       it.crit = Math.round((2 + mult * 1.4) * 10) / 10;
       it.speed = w.spd;
     } else if (slot === 'armour') {
-      it.def = Math.max(1, Math.round((3 + level * 1.2) * power));
-      it.hp = Math.round((10 + level * 4) * power);
+      it.def = Math.max(1, Math.round((2 + level * 0.7) * power * 0.6));
+      it.hp = Math.round((8 + level * 2.2) * power * 0.5);
     } else if (slot === 'helmet') {
-      it.def = Math.max(1, Math.round((2 + level * 0.9) * power));
-      it.hp = Math.round((6 + level * 2.5) * power);
+      it.def = Math.max(1, Math.round((1.5 + level * 0.5) * power * 0.6));
+      it.hp = Math.round((5 + level * 1.4) * power * 0.5);
     } else if (slot === 'boots') {
-      it.def = Math.max(1, Math.round((1 + level * 0.6) * power));
+      it.def = Math.max(1, Math.round((1 + level * 0.35) * power * 0.6));
       it.speed = Math.round((3 + mult * 2) * 10) / 10;
     } else if (slot === 'gloves') {
-      it.def = Math.max(1, Math.round((1 + level * 0.7) * power));
+      it.def = Math.max(1, Math.round((1 + level * 0.4) * power * 0.6));
       it.crit = Math.round((1 + mult) * 10) / 10;
     } else if (slot === 'ring') {
-      it.atk = Math.round((2 + level * 0.7) * power);
+      it.atk = Math.round((1.5 + level * 0.45) * power * 0.6);
       it.crit = Math.round((1 + mult * 1.2) * 10) / 10;
     } else if (slot === 'amulet') {
-      it.hp = Math.round((8 + level * 3) * power);
-      it.def = Math.round((1 + level * 0.5) * power);
+      it.hp = Math.round((6 + level * 1.8) * power * 0.5);
+      it.def = Math.round((1 + level * 0.3) * power * 0.6);
     }
     it.value = Math.round((6 + level * 3) * mult);
     return it;
@@ -3066,4 +3066,4 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
 </script>
 </body>
-  </html>
+      </html>
