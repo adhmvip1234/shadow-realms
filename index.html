@@ -1979,7 +1979,7 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
         if (gap && i < gapLen) {
           // pit floor three tiles down: deep enough to read as a pit, shallow
           // enough to jump back out of
-          for (let y = newGround + 3; y < rows; y++) set(x, y, 1);
+          for (let y = Math.min(rows - 1, newGround + 3); y < rows; y++) set(x, y, 1);
           continue;
         }
         for (let y = newGround; y < rows; y++) set(x, y, 1);
@@ -2851,14 +2851,14 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
   };
 
   Player.prototype.applyPhysics = function (dt) {
-    // Holding jump keeps rising: lighter gravity for the first 0.26s of the rise,
-    // so a tap clears ~5 tiles and a held jump clears ~7.
+    // Holding jump briefly reduces gravity on the way up.
     const hold = this.heldJump && SR.Engine.input.jump && this.vy < 0 && this.jumpRise < 0.2;
     if (hold) this.jumpRise += dt; else if (this.vy >= 0) { this.jumpRise = 0; this.heldJump = false; }
     this.vy += G * (hold ? 0.66 : 1) * dt;
     if (this.vy > 620) this.vy = 620;
     this.moveAxis(this.vx * dt, 0);
     this.moveAxis(0, this.vy * dt);
+    if (!this.onGround) this.coyote = Math.max(0, this.coyote - dt);
   };
 
   Player.prototype.moveAxis = function (dx, dy) {
@@ -2902,8 +2902,8 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
     for (let tx = Math.floor(rr.x / T2); tx <= Math.floor((rr.x + rr.w - 1) / T2); tx++) {
       if (W.tileAt(tx, feetTy) > 0) { grounded = true; break; }
     }
-    if (grounded) { this.onGround = true; this.coyote = 0.14; this.jumpRise = 0; this.heldJump = false; }
-    else { this.onGround = false; if (this.coyote > 0) this.coyote -= 1 / 60; }
+    this.onGround = grounded && this.vy >= 0;
+    if (this.onGround) this.coyote = 0.14;
   };
 
   Player.prototype.hurt = function (dmg, fromX) {
