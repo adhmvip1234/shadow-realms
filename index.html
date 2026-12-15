@@ -2541,18 +2541,20 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
 
   B.drawBar = function (g, boss, W) {
     if (!boss || boss.dead) return;
-    const w = Math.min(220, W * 0.62), x = (W - w) / 2, y = 14;
+    const w = Math.min(200, W * 0.6), x = (W - w) / 2, y = 7, h = 9;
     g.save();
-    g.fillStyle = 'rgba(6,4,10,.8)';
-    g.fillRect(x - 2, y - 2, w + 4, 12);
-    g.fillStyle = '#2a0d14'; g.fillRect(x, y, w, 8);
+    g.fillStyle = 'rgba(6,4,10,.85)';
+    g.fillRect(x - 2, y - 2, w + 4, h + 4);
+    g.fillStyle = '#2a0d14'; g.fillRect(x, y, w, h);
     const pct = Math.max(0, boss.hp / boss.maxHp);
     const grd = g.createLinearGradient(x, y, x + w, y);
     grd.addColorStop(0, '#ff3b52'); grd.addColorStop(1, boss.bossColor || '#ffa733');
-    g.fillStyle = grd; g.fillRect(x, y, w * pct, 8);
-    g.strokeStyle = 'rgba(255,215,106,.65)'; g.lineWidth = 1; g.strokeRect(x - 0.5, y - 0.5, w + 1, 9);
-    g.fillStyle = '#ffe08a'; g.font = 'bold 7px "Trebuchet MS",sans-serif'; g.textAlign = 'center';
-    g.fillText(boss.bossName + (boss.phase2 ? ' — الغضب' : ''), W / 2, y + 18);
+    g.fillStyle = grd; g.fillRect(x, y, w * pct, h);
+    g.strokeStyle = 'rgba(255,215,106,.65)'; g.lineWidth = 1; g.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
+    g.fillStyle = '#ffe08a'; g.font = 'bold 6px "Trebuchet MS",sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 2;
+    g.fillText(boss.bossName + (boss.phase2 ? ' — الغضب' : ''), W / 2, y + h / 2 + 0.5);
     g.restore();
   };
 })();
@@ -2664,11 +2666,9 @@ SR.SAVE_KEY = 'shadowrealms.save.v1';
       this.baseAtk += 2; this.baseDef += 1;
       this.skillPoints = (this.skillPoints || 0) + 1;
       SR.Audio.play('levelup');
-      SR.Engine.text(this.x, this.y - 44, 'LEVEL UP', '#ffe08a', 7, false);
-      SR.Engine.burst(this.x, this.y - 20, { n: 26, col: ['#ffe08a', '#ffb347', '#fff'], spd: 90, life: 0.8, grav: -60 });
-      SR.Engine.text(this.x, this.y - 56, '+1 نقطة مهارة', '#7fd4ff', 8);
-      if (SR.UI && SR.UI.toast) SR.UI.toast('مستوى ' + this.level + ' — حصلت على نقطة مهارة');
+      SR.Engine.text(this.x, this.y - 46, 'مستوى ' + this.level, '#ffe08a', 7, false);
       SR.Engine.burst(this.x, this.y - 20, { n: 26, col: ['#ffe08a', '#ffb347', '#fff'], spd: 90, life: 0.9, grav: -40 });
+      if (SR.UI && SR.UI.toast) SR.UI.toast('مستوى ' + this.level + ' — حصلت على نقطة مهارة');
     }
   };
 
