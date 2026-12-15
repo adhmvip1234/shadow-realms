@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0c16">
+<title>Shadow Realms | تحميل للأندرويد</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#302038,#0f0c16 70%);color:#fcf2dd;font:16px/1.7 system-ui,sans-serif}main{width:min(100%,480px);padding:28px;border:1px solid #72603c;border-radius:20px;background:#1c1525}h1,p{margin:0 0 12px}h1{font-size:clamp(25px,8vw,36px)}a{color:#f5c46e}button{display:block;width:100%;border:0;border-radius:10px;padding:12px;background:#f5c46e;color:#20130c;font:700 17px system-ui;cursor:pointer}button:disabled{opacity:.55;cursor:default}#state{min-height:1.7em;margin:8px 0 16px;color:#e6d3ae}
+</style>
+</head>
+<body><main>
+<h1><bdi>Shadow Realms</bdi></h1>
+<p>عالم الظلال للأندرويد، إصدار <bdi>1.0.0</bdi>. أندرويد ٦ أو أحدث.</p>
+<button id="download" type="button" disabled>جاري تجهيز الملف…</button>
+<p id="state" role="status"></p>
+<p><a href="./">العب في المتصفح</a></p>
+</main>
+<script>
+const parts = [1,2,3].map(n => `shadowrealms-apk.part${n}?v=100`);
+const button = document.querySelector('#download');
+const state = document.querySelector('#state');
+const expected = 'c03df9886096fb8a3fe304669206f576183cfb3d1e6ce652eab56fde39563d07';
+let apkUrl;
+(async () => {
+  try {
+    const text = await Promise.all(parts.map(async path => {
+      const res = await fetch(path);
+      if (!res.ok) throw new Error('APK part unavailable');
+      return (await res.text()).trim();
+    }));
+    const bytes = Uint8Array.from(atob(text.join('')), c => c.charCodeAt(0));
+    if (bytes.byteLength !== 332560) throw new Error('Wrong APK length');
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    const hex = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2,'0')).join('');
+    if (hex !== expected) throw new Error('Wrong APK hash');
+    apkUrl = URL.createObjectURL(new Blob([bytes], {type:'application/vnd.android.package-archive'}));
+    button.disabled = false;
+    button.textContent = 'تحميل APK (٣٢٥ كيلوبايت)';
+  } catch (_) {
+    button.textContent = 'التحميل مش جاهز';
+    state.textContent = 'جرّب تحدّث الصفحة، أو افتح اللعبة في المتصفح.';
+  }
+})();
+button.addEventListener('click', () => {
+  if (!apkUrl) return;
+  const link = document.createElement('a');
+  link.href = apkUrl;
+  link.download = 'ShadowRealms-1.0.0.apk';
+  document.body.append(link);
+  link.click();
+  link.remove();
+});
+</script></body></html>
